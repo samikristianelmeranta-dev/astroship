@@ -13,6 +13,7 @@ function nap_settings_defaults() {
 		'from_name'      => 'Nordic Ikkunat & Ovet Oy',
 		'reply_to'       => 'info@ikkunakauppias.fi',
 		'staff_notify'   => '',
+		'inbox_installers' => 0,
 		'twofa'          => 0,
 		'auto_tasks'     => 1,
 		'auto_watch'     => 1,
@@ -131,6 +132,7 @@ add_action( 'admin_init', function () {
 				'from_name'     => sanitize_text_field( $in['from_name'] ?? $d['from_name'] ),
 				'reply_to'      => sanitize_email( $in['reply_to'] ?? $d['reply_to'] ),
 				'staff_notify'  => sanitize_text_field( $in['staff_notify'] ?? '' ),
+				'inbox_installers' => empty( $in['inbox_installers'] ) ? 0 : 1,
 				'twofa'         => empty( $in['twofa'] ) ? 0 : 1,
 				'auto_tasks'    => empty( $in['auto_tasks'] ) ? 0 : 1,
 				'auto_watch'    => empty( $in['auto_watch'] ) ? 0 : 1,
@@ -216,6 +218,9 @@ function nap_settings_page() {
 				<tr><th scope="row"><label for="nap_staff">Ilmoitus uusista tarjouspyynnöistä</label></th>
 					<td><input id="nap_staff" name="nap_settings[staff_notify]" value="<?php echo esc_attr( $s['staff_notify'] ); ?>" class="regular-text" placeholder="esim. info@ikkunakauppias.fi">
 					<p class="description">Valinnainen. Sähköpostiosoitteet pilkulla eroteltuna.</p></td></tr>
+				<tr><th scope="row">Saapuneet (info@ ja myynti@)</th>
+					<td><label><input type="checkbox" name="nap_settings[inbox_installers]" value="1" <?php checked( ! empty( $s['inbox_installers'] ) ); ?>> Näytä Saapuneet myös asentajille</label>
+					<p class="description">Osakkaat ja myyjät (rooli "Nordic: myyjä") näkevät Saapuneet aina. Viestien pysyvä poisto on vain osakkailla.</p></td></tr>
 			</table>
 			<?php submit_button(); ?>
 		</form>

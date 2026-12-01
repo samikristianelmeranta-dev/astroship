@@ -70,7 +70,7 @@ function nap_project_out( $p, $customer = null ) {
 function nap_api_bootstrap() {
 	$me = wp_get_current_user();
 	return array(
-		'me'     => array( 'id' => (int) $me->ID, 'name' => $me->display_name, 'role' => current_user_can( 'nap_all' ) ? 'osakas' : 'asentaja', 'twofa' => nap_user_has_2fa( $me->ID ) ),
+		'me'     => array( 'id' => (int) $me->ID, 'name' => $me->display_name, 'role' => nap_staff_role( $me->ID ), 'inbox' => nap_can_inbox( $me->ID ), 'twofa' => nap_user_has_2fa( $me->ID ) ),
 		'users'  => nap_staff_users(),
 		'stages' => NAP_STAGES,
 		'offer_days' => (int) nap_settings()['offer_days'],

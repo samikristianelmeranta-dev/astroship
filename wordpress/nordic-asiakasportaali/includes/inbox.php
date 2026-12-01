@@ -577,12 +577,12 @@ add_action( 'nap_hourly', function () {
 }, 40 );
 
 /* =====================================================================
- * REST (vain osakkaat)
+ * REST: lukeminen ja käsittely Saapuneet-oikeudella (osakkaat ja myyjät), pysyvä poisto vain osakkaille
  * ===================================================================== */
 
 add_action( 'rest_api_init', function () {
 	$perm = function () {
-		return current_user_can( 'nap_all' );
+		return nap_can_inbox();
 	};
 	register_rest_route( 'nap/v1', '/inbox', array( 'methods' => 'GET', 'callback' => 'nap_api_inbox', 'permission_callback' => $perm ) );
 	register_rest_route( 'nap/v1', '/inbox/fetch', array( 'methods' => 'POST', 'callback' => 'nap_api_inbox_fetch', 'permission_callback' => $perm ) );
@@ -749,6 +749,9 @@ function nap_api_inbox_bulk( WP_REST_Request $req ) {
 	$t      = $wpdb->prefix . 'nap_inbox';
 	$action = (string) $req->get_param( 'action' );
 	$ids    = array_slice( array_filter( array_map( 'intval', (array) $req->get_param( 'ids' ) ) ), 0, 500 );
+	if ( in_array( $action, array( 'empty_spam', 'delete' ), true ) && ! current_user_can( 'nap_all' ) ) {
+		return nap_err( 'Vain osakas voi poistaa viestejä pysyvästi.' );
+	}
 	if ( 'empty_spam' === $action ) {
 		$ids = array_map( 'intval', $wpdb->get_col( "SELECT id FROM $t WHERE category = 'roskaposti' LIMIT 5000" ) ); // phpcs:ignore
 		return array( 'poistettu' => nap_inbox_delete( $ids ) );

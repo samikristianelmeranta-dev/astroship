@@ -76,7 +76,7 @@ add_action( 'template_redirect', function () {
 		if ( isset( $_GET['tiedosto'] ) ) { // phpcs:ignore
 			nap_send_file( absint( $_GET['tiedosto'] ) ); // phpcs:ignore
 		}
-		if ( isset( $_GET['saapunut'], $_GET['liite'] ) && current_user_can( 'nap_all' ) ) { // phpcs:ignore
+		if ( isset( $_GET['saapunut'], $_GET['liite'] ) && nap_can_inbox() ) { // phpcs:ignore
 			nap_inbox_send_attachment( absint( $_GET['saapunut'] ), absint( $_GET['liite'] ) ); // phpcs:ignore
 		}
 		if ( isset( $_GET['tarjous_pdf'] ) ) { // phpcs:ignore

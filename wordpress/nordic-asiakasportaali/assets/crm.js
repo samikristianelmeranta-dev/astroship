@@ -12,6 +12,8 @@
   function user(id) { for (var i = 0; i < S.users.length; i++) if (S.users[i].id === id) return S.users[i]; return null; }
   function uname(id) { var u = user(id); return u ? u.name : ''; }
   function isOwner() { return S.me && S.me.role === 'osakas'; }
+  function canInbox() { return S.me && (S.me.role === 'osakas' || S.me.inbox); } // Saapuneet: osakkaat, myyjät ja asetuksella asentajat
+  function isSeller(u) { return u.role === 'osakas' || u.role === 'myyja'; }
   function toast(m, err) { var t = document.getElementById('toast'); t.textContent = m; t.className = 'toast on' + (err ? ' err' : ''); clearTimeout(t._h); t._h = setTimeout(function () { t.className = 'toast'; }, 2800); }
 
   function api(path, opts) {
@@ -44,10 +46,10 @@
     m = /^kaynti-(\d+)$/.exec(h); return m ? { v: 'kalenteri', visit: +m[1] } : { v: h || 'paiva' }; }
   function drawNav(v) {
     var open = S.tasks.filter(function (t) { return t.assignee_id === S.me.id && !t.done; }).length;
-    document.getElementById('nav').innerHTML = VIEWS.filter(function (x) { return x[0] !== 'saapuneet' || isOwner(); }).map(function (x) {
+    document.getElementById('nav').innerHTML = VIEWS.filter(function (x) { return x[0] !== 'saapuneet' || canInbox(); }).map(function (x) {
       return '<a href="#' + x[0] + '" class="' + (x[0] === v ? 'on' : '') + '"' + (x[0] === v ? ' aria-current="page"' : '') + '><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + x[2] + '"/></svg>' + x[1] + (x[0] === 'tehtavat' && open ? '<span class="cnt">' + open + '</span>' : '') + (x[0] === 'saapuneet' && S.inboxNew ? '<span class="cnt">' + S.inboxNew + '</span>' : '') + '</a>';
     }).join('');
-    document.getElementById('who').innerHTML = '<b>' + esc(S.me.name) + '</b>' + (isOwner() ? 'Osakas' : 'Asentaja') +
+    document.getElementById('who').innerHTML = '<b>' + esc(S.me.name) + '</b>' + (isOwner() ? 'Osakas' : S.me.role === 'myyja' ? 'Myyjä' : 'Asentaja') +
       (C.admin ? ' · <a href="' + esc(C.admin) + '">Asetukset</a>' : '') + ' · <a href="' + esc(C.logout) + '">Kirjaudu ulos</a>';
   }
   function head(title, sub, right) { return '<div class="head"><div><h1>' + esc(title) + '</h1>' + (sub ? '<p>' + esc(sub) + '</p>' : '') + '</div>' + (right || '') + '</div>'; }
@@ -178,7 +180,7 @@
   function loadCard(id) {
     api('customers/' + id).then(function (c) {
       var box = document.getElementById('ccard'); if (!box) return;
-      var owners = S.users.filter(function (u) { return u.role === 'osakas'; });
+      var owners = S.users.filter(isSeller);
       box.innerHTML =
         '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><h2>' + esc(c.name) + '</h2><div class="small muted">' + esc([c.address, c.city].filter(Boolean).join(', ')) + '</div></div>' +
         '<span class="small muted">Asiakas ' + esc(fdate(c.created_at)) + ' alkaen</span></div>' +
@@ -599,8 +601,8 @@
       '<span class="ibsep">Piilotetut:</span>' + r.hidden.map(function (k) { return chip(k, cats[k]); }).join('') + '</div>' +
       '<div class="cust"><div class="card"><div class="search"><input id="ibq" type="search" placeholder="Hae lähettäjällä tai sisällöllä" aria-label="Hae viestejä" value="' + esc(S.ib.q) + '">' +
       '<label class="ibnew"><input type="checkbox" id="ibonly"' + (S.ib.onlyNew ? ' checked' : '') + '> Vain käsittelemättömät</label></div>' +
-      (r.items.length ? '<div class="selbar"><label><input type="checkbox" id="iball"> Valitse kaikki</label><button type="button" class="btn sm" id="ibspam" hidden>Roskapostiin</button><button type="button" class="btn sm danger" id="ibdel" hidden>Poista</button>' +
-        (S.ib.cat === 'roskaposti' ? '<button type="button" class="btn sm danger" id="ibempty">Tyhjennä roskaposti</button>' : '') + '</div>' : '') +
+      (r.items.length ? '<div class="selbar"><label><input type="checkbox" id="iball"> Valitse kaikki</label><button type="button" class="btn sm" id="ibspam" hidden>Roskapostiin</button>' + (isOwner() ? '<button type="button" class="btn sm danger" id="ibdel" hidden>Poista</button>' : '') +
+        (S.ib.cat === 'roskaposti' && isOwner() ? '<button type="button" class="btn sm danger" id="ibempty">Tyhjennä roskaposti</button>' : '') + '</div>' : '') +
       '<div class="clist iblist">' + (r.items.length ? r.items.map(function (m) {
         return '<div class="selrow"><input type="checkbox" data-ibsel="' + m.id + '" aria-label="Valitse viesti"><a href="#saapunut-' + m.id + '" class="' + (m.id === id ? 'on' : '') + (m.status === 'new' ? ' unread' : '') + '"><span><span class="ibrow"><b>' + esc(m.from_name || m.from_email) + '</b><span class="small muted">' + esc(ibTime(m.received_at)) + '</span></span>' +
           '<span class="ibsubj">' + (m.files ? '📎 ' : '') + esc(m.subject) + '</span><span class="small muted ibsnip">' + esc(m.snippet) + '</span>' +
@@ -641,7 +643,7 @@
         (!m.customer_id ? '<button class="btn p" id="iblead">Luo tarjouspyyntö</button>' : '<button class="btn p" id="iboffer">Tee tarjous laskurilla</button>') +
         '<a class="btn" href="mailto:' + esc(m.from_email) + '?subject=' + encodeURIComponent('Re: ' + m.subject) + '">Vastaa</a>' +
         '<button class="btn" id="ibdone">' + (m.status === 'new' ? '✓ Merkitse käsitellyksi' : 'Palauta käsittelemättömäksi') + '</button>' +
-        (m.category !== 'roskaposti' ? '<button class="btn" id="ibspam1">Roskapostia</button>' : '') + '<button class="btn danger" id="ibdel1">Poista</button>' +
+        (m.category !== 'roskaposti' ? '<button class="btn" id="ibspam1">Roskapostia</button>' : '') + (isOwner() ? '<button class="btn danger" id="ibdel1">Poista</button>' : '') +
         '<select id="ibcat" aria-label="Vaihda luokka">' + Object.keys(cats).map(function (k) { return '<option value="' + k + '"' + (k === m.category ? ' selected' : '') + '>' + esc(cats[k]) + '</option>'; }).join('') + '</select></div>' +
         (m.attachments.length ? '<div class="ibatt">' + m.attachments.map(function (a, i) { return '<a class="btn sm" target="_blank" rel="noopener" href="' + esc(location.pathname + '?saapunut=' + m.id + '&liite=' + i) + '">📎 ' + esc(a.name) + ' <span class="muted">' + Math.max(1, Math.round(a.size / 1024)) + ' kt</span></a>'; }).join('') + '</div>' : '') +
         '<div class="ibbody">' + esc(m.body || '(tyhjä viesti)') + '</div>';
@@ -661,7 +663,8 @@
         if (ps[0]) S.openOffer = ps[0].id;
         location.hash = 'asiakas-' + m.customer_id;
       });
-      document.getElementById('ibdel1').addEventListener('click', function () { if (confirm('Poistetaanko viesti pysyvästi?')) one('delete', 'Viesti poistettu'); });
+      var del1 = document.getElementById('ibdel1');
+      if (del1) del1.addEventListener('click', function () { if (confirm('Poistetaanko viesti pysyvästi?')) one('delete', 'Viesti poistettu'); });
       var l = document.getElementById('iblink');
       if (l) l.addEventListener('change', function () { if (l.value) upd({ customer_id: +l.value }, 'Viesti liitetty asiakkaaseen'); });
       var nl = document.getElementById('iblead');
@@ -680,7 +683,7 @@
       return;
     }
     var c = cid ? S.newFor : null;
-    var owners = S.users.filter(function (u) { return u.role === 'osakas'; });
+    var owners = S.users.filter(isSeller);
     var f2 = function (name, label, type, extra) { return '<label class="fld">' + label + '<input name="' + name + '" type="' + type + '" ' + (extra || '') + '></label>'; };
     main.innerHTML = head('Uusi tarjouspyyntö', c ? 'Uusi kohde asiakkaalle ' + c.name + '.' : 'Puhelimessa, sähköpostilla, messuilla tai paikan päällä saatu tarjouspyyntö. Verkkosivun lomakkeelta ne tulevat automaattisesti.') +
       '<form class="card" id="nc">' +
@@ -798,7 +801,7 @@
     if (r.v === 'laskuri') return viewCalc();
     if (r.v === 'uusi') return viewNew(r.id);
     if (r.v === 'kalenteri' && window.NAPV.visits) return r.visit ? window.NAPV.visits.viewVisit(r.visit) : window.NAPV.visits.viewCalendar(r.week);
-    if (r.v === 'saapuneet' && isOwner()) return viewInbox(r.id);
+    if (r.v === 'saapuneet' && canInbox()) return viewInbox(r.id);
     return viewDay();
   }
   window.addEventListener('hashchange', function () { if (!S.me) return; render(); window.scrollTo(0, 0); });
@@ -812,7 +815,7 @@
     return Promise.all([api('board'), api('tasks'), api('customers')]);
   }).then(function (r) {
     S.board = r[0]; S.tasks = r[1]; S.customers = r[2];
-    if (isOwner()) api('inbox?status=new').then(function (x) { S.inboxNew = inboxNewCount(x.counts, x.hidden); drawNav(route().v); }).catch(function () {});
+    if (canInbox()) api('inbox?status=new').then(function (x) { S.inboxNew = inboxNewCount(x.counts, x.hidden); drawNav(route().v); }).catch(function () {});
     // Androidin Jaa-valikko: /crm/?jaa_teksti=... → Uusi tarjouspyyntö viesti valmiiksi liitettynä
     var q = new URLSearchParams(location.search), shared = [q.get('jaa_otsikko'), q.get('jaa_teksti'), q.get('jaa_linkki')].filter(Boolean).join('\n');
     if (shared) {

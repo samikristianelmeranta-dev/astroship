@@ -212,3 +212,9 @@ ja viestit, kalenteri, kiitoslahja ja suosittelulahjat, yleinen muistutus meist�
 - Liitteet kerätään listaan painikkeesta "+ Lisää liitteitä". Jokainen valinta lisätään listaan eikä korvaa aiempaa, joten tiedostoja voi lisätä yksi kerrallaan eri kansioista tai useita kerralla.
 - Listan tiedostot voi poistaa yksitellen ennen lähetystä. Liian suuret tai väärän tyyppiset tiedostot hylätään heti ilmoituksen kanssa.
 
+## 0.16.0 – Saapuneet myyjille
+
+- **Uusi rooli "Nordic: myyjä"** (`nordic_myyja`): näkee omat asiakkaansa ja kohteensa kuten asentaja, mutta lisäksi Saapuneet-näkymän eli info@- ja myynti@-viestit. Myyjän voi valita vastuumyyjäksi.
+- **Saapuneet-oikeus** (`nap_inbox`): osakkaat ja myyjät näkevät Saapuneet aina. Asetuksista voi sallia sen myös asentajille ("Näytä Saapuneet myös asentajille").
+- Myyjä voi lukea viestit, liittää ne asiakkaaseen, luoda tarjouspyynnön, merkitä käsitellyksi ja siirtää roskapostiin. Viestien pysyvä poisto ja roskapostin tyhjennys on vain osakkailla.
+
