@@ -24,6 +24,17 @@ const file = "flyer-A6-kaksipuolinen-105x148mm";
   await p.goto(`${page}?w=${w}&h=${h}`, { waitUntil: "networkidle" });
   await p.evaluate(() => document.fonts.ready);
   await p.pdf({ path: path.join(out, file + ".pdf"), width: wmm + "mm", height: hmm + "mm", printBackground: true });
+  // Erilliset puolet painotaloille, jotka haluavat jokaisen puolen omana tiedostonaan.
+  await p.pdf({ path: path.join(out, file + "-etupuoli.pdf"), width: wmm + "mm", height: hmm + "mm", printBackground: true, pageRanges: "1" });
+  await p.pdf({ path: path.join(out, file + "-takapuoli.pdf"), width: wmm + "mm", height: hmm + "mm", printBackground: true, pageRanges: "2" });
+  // Etupuoli tarkassa koossa 105 x 148 mm ilman leikkuuvaroja.
+  const tw = Math.round(105 * MM), th = Math.round(148 * MM);
+  const t = await browser.newPage({ viewport: { width: tw, height: th }, deviceScaleFactor: 1748 / tw });
+  await t.addInitScript((i) => { window.__icons = i; }, icons);
+  await t.goto(`${page}?w=${tw}&h=${th}&side=front`, { waitUntil: "networkidle" });
+  await t.evaluate(() => document.fonts.ready);
+  await t.pdf({ path: path.join(out, file + "-etupuoli-ilman-leikkuuvaroja.pdf"), width: "105mm", height: "148mm", printBackground: true, pageRanges: "1" });
+  await t.screenshot({ path: path.join(out, file + "-etupuoli-ilman-leikkuuvaroja.png"), clip: { x: 0, y: 0, width: tw, height: th } });
   for (const side of ["etu", "taka"]) {
     await p.goto(`${page}?w=${w}&h=${h}&side=${side === "etu" ? "front" : "back"}`, { waitUntil: "networkidle" });
     await p.evaluate(() => document.fonts.ready);
