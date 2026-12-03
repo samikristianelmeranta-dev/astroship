@@ -1,0 +1,34 @@
+/**
+ * Renderöi kaksipuolisen A6-flyerin: yksi 2-sivuinen PDF (etu + taka, 3 mm leikkuuvarat)
+ * ja esikatselukuvat molemmista puolista.
+ * Käyttö: node mainokset/render-a6.cjs <playwright-polku> <tulostuskansio>
+ */
+const path = require("path");
+const fs = require("fs");
+const { chromium } = require(process.argv[2] || "playwright");
+
+const out = path.resolve(process.argv[3] || "downloads/mainokset/flyerit");
+const page = "file://" + path.resolve(__dirname, "a6.html");
+const icons = JSON.parse(fs.readFileSync(path.join(__dirname, "assets/icons.json"), "utf8"));
+const MM = 96 / 25.4; // CSS-pikseliä millimetrissä
+const BLEED = 3; // leikkuuvara mm
+const file = "flyer-A6-kaksipuolinen-105x148mm";
+
+(async () => {
+  fs.mkdirSync(out, { recursive: true });
+  const wmm = 105 + 2 * BLEED, hmm = 148 + 2 * BLEED;
+  const w = Math.round(wmm * MM), h = Math.round(hmm * MM);
+  const browser = await chromium.launch();
+  const p = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1400 / h });
+  await p.addInitScript((i) => { window.__icons = i; }, icons);
+  await p.goto(`${page}?w=${w}&h=${h}`, { waitUntil: "networkidle" });
+  await p.evaluate(() => document.fonts.ready);
+  await p.pdf({ path: path.join(out, file + ".pdf"), width: wmm + "mm", height: hmm + "mm", printBackground: true });
+  for (const side of ["etu", "taka"]) {
+    await p.goto(`${page}?w=${w}&h=${h}&side=${side === "etu" ? "front" : "back"}`, { waitUntil: "networkidle" });
+    await p.evaluate(() => document.fonts.ready);
+    await p.screenshot({ path: path.join(out, `${file}-${side}puoli-esikatselu.png`), clip: { x: 0, y: 0, width: w, height: h } });
+  }
+  await browser.close();
+  console.log(file);
+})();
