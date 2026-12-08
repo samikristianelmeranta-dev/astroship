@@ -51,6 +51,18 @@
   .paita .name { font-size: calc(var(--u) * 10.6); }
   .paita .logo { width: calc(var(--u) * 26); margin-top: calc(var(--u) * 1.4); }
 
+  /* kondomipakkaus (neliö 55 x 55): iskulause ylhäällä, kuva ja nimi alla */
+  .slogan { display: none; position: absolute; left: 7%; right: 7%; top: 9%; font-family: 'Bricolage', sans-serif; font-weight: 800; line-height: .95; letter-spacing: -.015em; font-size: calc(var(--u) * 13.5); }
+  .slogan em { font-style: normal; color: var(--vaalea); }
+  .kondomi .slogan { display: block; }
+  .kondomi .badge { border-radius: calc(var(--u) * 5); box-shadow: inset 0 0 0 calc(var(--u) * 2.4) var(--fuksia); }
+  .kondomi .face { left: 7%; bottom: 9%; width: 34%; aspect-ratio: 1; box-shadow: 0 0 0 calc(var(--u) * 1.2) var(--cream); }
+  .kondomi .face img { width: 200%; left: -46%; top: 6%; }
+  .kondomi .text { position: absolute; left: 46%; right: 6%; bottom: 10%; display: flex; flex-direction: column; gap: calc(var(--u) * 1.6); }
+  .kondomi .name { font-size: calc(var(--u) * 7.6); line-height: .92; }
+  .kondomi .tagline { display: block; font-size: calc(var(--u) * 7); }
+  .kondomi .logo { width: calc(var(--u) * 24); margin-top: calc(var(--u) * 1.6); }
+
   /* pyöreä: kuva ylhäällä, nimi ja logo alla */
   .pyorea .badge { border-radius: 50%; }
   .pyorea .face { left: 50%; top: 8%; width: 48%; aspect-ratio: 1; transform: translateX(-50%); }
@@ -62,6 +74,7 @@
 </head>
 <body>
 <div class="badge">
+  <p class="slogan">Pannaan Suomi <em>kuntoon.</em></p>
   <div class="face"><img src="assets/sami.png" alt=""></div>
   <div class="text">
     <p class="name">Sami<br>Elmeranta</p>
@@ -76,6 +89,7 @@
   document.body.classList.add(q.get('layout') || 'vaaka');
   if (q.get('layout') === 'ehdolla') document.querySelector('.name').textContent = 'Elmeranta';
   if (q.get('layout') === 'paita') document.querySelector('.tagline').textContent = 'Tolkun poliitikko';
+  if (q.get('layout') === 'kondomi') document.querySelector('.tagline').textContent = 'eduskuntaan';
 </script>
 </body>
 </html>
