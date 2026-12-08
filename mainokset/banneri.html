@@ -23,11 +23,11 @@
   }
   .ring { position: absolute; border-radius: 50%; border: calc(var(--u) * .5) solid rgba(251, 243, 234, .1); }
   /* kuva oikealla, rajattu vyötäröltä */
-  .photo { position: absolute; z-index: 1; right: 2%; top: 10%; width: calc(var(--h) * .82); filter: drop-shadow(0 calc(var(--u) * 1.5) calc(var(--u) * 3) rgba(0,0,0,.45)); }
+  .photo { position: absolute; z-index: 1; right: 0%; top: 12%; width: calc(var(--h) * .78); filter: drop-shadow(0 calc(var(--u) * 1.5) calc(var(--u) * 3) rgba(0,0,0,.45)); }
   .photo img { display: block; width: 100%; height: auto; }
   /* sisältö pidetään reunoista irti päärmeiden ja purjerenkaiden takia */
   .content { position: absolute; z-index: 2; left: 6%; top: 50%; transform: translateY(-50%); width: 62%; display: flex; flex-direction: column; align-items: flex-start; gap: calc(var(--u) * 3.4); }
-  .name { font-family: 'Bricolage', sans-serif; font-weight: 800; text-transform: uppercase; line-height: .86; letter-spacing: -.02em; font-size: calc(var(--u) * 16); }
+  .name { font-family: 'Bricolage', sans-serif; font-weight: 800; text-transform: uppercase; line-height: .86; letter-spacing: -.02em; font-size: calc(var(--u) * 15); }
   .goal { font-family: 'Bricolage', sans-serif; font-weight: 800; text-transform: uppercase; line-height: .9; letter-spacing: -.015em; font-size: calc(var(--u) * 11.4); color: var(--vaalea); }
   .row { display: flex; align-items: center; gap: calc(var(--u) * 5); margin-top: calc(var(--u) * 2); }
   .logo { width: calc(var(--u) * 26); height: auto; display: block; }
@@ -36,6 +36,18 @@
   .date { font-weight: 700; font-size: calc(var(--u) * 3.6); color: rgba(251,243,234,.85); }
   .date b { color: var(--vaalea); }
   .payer { position: absolute; z-index: 3; left: 6%; bottom: calc(var(--u) * 4); font-size: calc(var(--u) * 1.4); color: rgba(251,243,234,.55); }
+
+  /* automagneetti 600 x 250 mm: nimi yhdellä rivillä, ei päivämäärää */
+  .magneetti .photo { right: 1%; top: 7%; width: calc(var(--h) * .9); }
+  .magneetti .content { left: 5%; width: 68%; gap: calc(var(--u) * 3); }
+  .magneetti .name { font-size: calc(var(--u) * 15); }
+  .magneetti .name br { display: none; }
+  .magneetti .goal { font-size: calc(var(--u) * 15); }
+  .magneetti .row { margin-top: calc(var(--u) * 3); gap: calc(var(--u) * 5); }
+  .magneetti .logo { width: calc(var(--u) * 30); }
+  .magneetti .url { font-size: calc(var(--u) * 7.5); }
+  .magneetti .date { display: none; }
+  .magneetti .payer { left: 5%; bottom: calc(var(--u) * 3); font-size: calc(var(--u) * 2); }
 </style>
 </head>
 <body>
@@ -44,7 +56,7 @@
   <div class="ring" style="width:calc(var(--u)*90);height:calc(var(--u)*90);left:-12%;bottom:-50%"></div>
   <div class="photo"><img src="assets/sami.png" alt=""></div>
   <div class="content">
-    <p class="name">Sami<br>Elmeranta</p>
+    <p class="name">Sami <br>Elmeranta</p>
     <p class="goal">eduskuntaan</p>
     <div class="row">
       <img class="logo" src="assets/liike-nyt-logo.png" alt="Liike Nyt">
@@ -60,6 +72,7 @@
   const q = new URLSearchParams(location.search);
   document.documentElement.style.setProperty('--w', q.get('w') + 'px');
   document.documentElement.style.setProperty('--h', q.get('h') + 'px');
+  if (q.get('layout')) document.querySelector('.banner').classList.add(q.get('layout'));
 </script>
 </body>
 </html>
