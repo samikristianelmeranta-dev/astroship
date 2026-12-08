@@ -17,6 +17,7 @@ const badges = [
   { file: "pipo-ehdolla-eduskuntaan-100x50mm", w: 100, h: 50, layout: "ehdolla" },
   { file: "paita-tolkun-poliitikko-250x300mm", w: 250, h: 300, layout: "paita" },
   { file: "kondomipakkaus-55x55mm", w: 55, h: 55, layout: "kondomi" },
+  { file: "automagneetti-pyorea-300mm", w: 300, h: 300, layout: "magneetti" },
 ];
 
 (async () => {

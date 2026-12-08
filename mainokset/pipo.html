@@ -63,6 +63,17 @@
   .kondomi .tagline { display: block; font-size: calc(var(--u) * 7); }
   .kondomi .logo { width: calc(var(--u) * 24); margin-top: calc(var(--u) * 1.6); }
 
+  /* pyöreä automagneetti: kuva ylhäällä, nimi, "eduskuntaan", logo ja osoite alla */
+  .url { display: none; font-family: 'Bricolage', sans-serif; font-weight: 800; color: var(--cream); }
+  .magneetti .badge { border-radius: 50%; box-shadow: inset 0 0 0 calc(var(--u) * 2) var(--fuksia); }
+  .magneetti .face { left: 50%; top: 6%; width: 37%; aspect-ratio: 1; transform: translateX(-50%); box-shadow: 0 0 0 calc(var(--u) * .9) var(--cream); }
+  .magneetti .face img { width: 200%; left: -46%; top: 6%; }
+  .magneetti .text { position: absolute; left: 0; right: 0; top: 46.5%; display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 1.6); text-align: center; }
+  .magneetti .name { font-size: calc(var(--u) * 9.6); }
+  .magneetti .tagline { display: block; font-size: calc(var(--u) * 8.4); text-transform: uppercase; letter-spacing: -.01em; }
+  .magneetti .logo { width: calc(var(--u) * 19); margin-top: calc(var(--u) * 1); }
+  .magneetti .url { display: block; font-size: calc(var(--u) * 4.2); }
+
   /* pyöreä: kuva ylhäällä, nimi ja logo alla */
   .pyorea .badge { border-radius: 50%; }
   .pyorea .face { left: 50%; top: 8%; width: 48%; aspect-ratio: 1; transform: translateX(-50%); }
@@ -80,6 +91,7 @@
     <p class="name">Sami<br>Elmeranta</p>
     <p class="tagline">ehdolla eduskuntaan!</p>
     <img class="logo" src="assets/liike-nyt-logo.png" alt="Liike Nyt">
+    <p class="url">samielmeranta.fi</p>
   </div>
 </div>
 <script>
@@ -89,7 +101,7 @@
   document.body.classList.add(q.get('layout') || 'vaaka');
   if (q.get('layout') === 'ehdolla') document.querySelector('.name').textContent = 'Elmeranta';
   if (q.get('layout') === 'paita') document.querySelector('.tagline').textContent = 'Tolkun poliitikko';
-  if (q.get('layout') === 'kondomi') document.querySelector('.tagline').textContent = 'eduskuntaan';
+  if (['kondomi', 'magneetti'].includes(q.get('layout'))) document.querySelector('.tagline').textContent = 'eduskuntaan';
 </script>
 </body>
 </html>
