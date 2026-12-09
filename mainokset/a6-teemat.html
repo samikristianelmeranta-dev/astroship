@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<title>A6-flyer teemat</title>
+<style>
+  @font-face { font-family: 'Bricolage'; font-weight: 200 800; src: url('assets/fonts/bricolage-grotesque-latin-wght-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Bricolage'; font-weight: 200 800; src: url('assets/fonts/bricolage-grotesque-latin-ext-wght-normal.woff2') format('woff2'); unicode-range: U+0100-024F, U+1E00-1EFF; }
+  @font-face { font-family: 'Inter'; font-weight: 100 900; src: url('assets/fonts/inter-latin-wght-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Inter'; font-weight: 100 900; src: url('assets/fonts/inter-latin-ext-wght-normal.woff2') format('woff2'); unicode-range: U+0100-024F, U+1E00-1EFF; }
+
+  :root { --fuksia: #b3125d; --vaalea: #de3478; --sininen: #5d538c; --liila: #744668; --ink: #1d1934; --cream: #fbf3ea; --pinkki: #fbe4ee; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  @page { margin: 0; }
+  html, body { width: var(--w); height: var(--h); overflow: hidden; }
+  /* --u = 1 % sivun leveydestä */
+  body { --u: calc(var(--w) / 100); font-family: 'Inter', sans-serif; color: var(--ink); background: var(--cream); -webkit-font-smoothing: antialiased; }
+  .page { width: var(--w); height: var(--h); display: flex; flex-direction: column; overflow: hidden; }
+
+  /* ---------- yläosa: kuva ja nimi ---------- */
+  .hero {
+    position: relative; flex: 0 0 29.5%; overflow: hidden; color: var(--cream);
+    background:
+      radial-gradient(ellipse 80% 70% at 90% 0%, rgba(222, 52, 120, .65), transparent 70%),
+      radial-gradient(ellipse 70% 80% at 0% 100%, rgba(116, 70, 104, .95), transparent 70%),
+      linear-gradient(160deg, var(--ink) 0%, #2b2552 55%, var(--sininen) 100%);
+  }
+  .ring { position: absolute; border-radius: 50%; border: calc(var(--u) * .5) solid rgba(251, 243, 234, .12); }
+  .photo { position: absolute; z-index: 1; right: -11%; top: 10%; width: 52%; filter: drop-shadow(0 calc(var(--u) * 1.5) calc(var(--u) * 3) rgba(0,0,0,.45)); }
+  .photo img { display: block; width: 100%; height: auto; }
+  .lead { position: absolute; z-index: 2; left: 8%; top: 11%; width: 60%; display: flex; flex-direction: column; gap: calc(var(--u) * 1.6); }
+  .eyebrow { align-self: flex-start; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; font-size: calc(var(--u) * 2.6); background: rgba(251,243,234,.14); padding: calc(var(--u) * 1) calc(var(--u) * 2.6); border-radius: 999px; }
+  .name { font-family: 'Bricolage', sans-serif; font-weight: 800; text-transform: uppercase; line-height: .88; letter-spacing: -.02em; font-size: calc(var(--u) * 10.4); margin-top: calc(var(--u) * 1); }
+  .goal { font-family: 'Bricolage', sans-serif; font-weight: 800; text-transform: uppercase; line-height: 1; font-size: calc(var(--u) * 7.4); color: var(--vaalea); }
+
+  /* ---------- esittely ---------- */
+  .about { padding: calc(var(--u) * 3.6) 8% calc(var(--u) * .5); font-size: calc(var(--u) * 3.3); line-height: 1.4; font-weight: 500; color: #3a3452; }
+  .about b { display: block; margin-top: calc(var(--u) * 1); font-family: 'Bricolage', sans-serif; font-weight: 800; font-size: calc(var(--u) * 4.7); color: var(--fuksia); line-height: 1.1; }
+
+  /* ---------- teemat erikokoisina laatikkoina ---------- */
+  .grid { flex: 1; min-height: 0; padding: calc(var(--u) * 3.2) 8% calc(var(--u) * 3.6); display: grid; gap: calc(var(--u) * 2.2);
+    grid-template-columns: 1fr 1fr; grid-template-rows: 1.1fr 1fr 1fr;
+    grid-template-areas: "tyo tyo" "yri vs" "lap maa"; }
+  .box { border-radius: calc(var(--u) * 3); padding: calc(var(--u) * 1.8) calc(var(--u) * 2.4); display: flex; flex-direction: row; align-items: center; gap: calc(var(--u) * 2); min-height: 0; overflow: hidden; }
+  .box .ic { flex: 0 0 auto; display: grid; place-items: center; width: calc(var(--u) * 5.8); height: calc(var(--u) * 5.8); border-radius: calc(var(--u) * 1.6); }
+  .box .ic svg { width: 58%; height: 58%; }
+  .box h3 { font-family: 'Bricolage', sans-serif; font-weight: 800; line-height: 1.05; font-size: calc(var(--u) * 3.3); }
+  .box p { margin-top: calc(var(--u) * .6); font-size: calc(var(--u) * 2.5); line-height: 1.28; }
+  /* iso: tärkein teema */
+  .big { grid-area: tyo; background: var(--fuksia); color: #fff; flex-direction: row; align-items: center; gap: calc(var(--u) * 3.4); }
+  .big .ic { flex: 0 0 auto; width: calc(var(--u) * 10); height: calc(var(--u) * 10); border-radius: calc(var(--u) * 2.6); background: rgba(255,255,255,.18); color: #fff; }
+  .big h3 { font-size: calc(var(--u) * 5); }
+  .big p { margin-top: calc(var(--u) * .8); font-size: calc(var(--u) * 2.9); color: rgba(255,255,255,.88); }
+  .dark { background: var(--ink); color: var(--cream); }
+  .dark .ic { background: rgba(251,243,234,.12); color: var(--vaalea); }
+  .dark p { color: rgba(251,243,234,.75); }
+  .soft { background: var(--pinkki); }
+  .soft .ic { background: #fff; color: var(--fuksia); }
+  .soft p { color: #4d4763; }
+
+  /* ---------- alapalkki ---------- */
+  .foot { position: relative; flex: 0 0 auto; background: var(--ink); color: var(--cream); padding: calc(var(--u) * 3.2) 8% calc(var(--u) * 5); display: flex; align-items: center; justify-content: space-between; gap: calc(var(--u) * 3); }
+  .logo { width: calc(var(--u) * 19); height: auto; display: block; }
+  .info { text-align: right; display: flex; flex-direction: column; gap: calc(var(--u) * .6); }
+  .url { font-family: 'Bricolage', sans-serif; font-weight: 800; font-size: calc(var(--u) * 4.8); }
+  .date { font-size: calc(var(--u) * 2.8); font-weight: 600; color: rgba(251,243,234,.8); }
+  .date b { color: var(--vaalea); }
+  .payer { position: absolute; left: 8%; bottom: calc(var(--u) * 1.4); font-size: calc(var(--u) * 1.6); color: rgba(251,243,234,.55); }
+</style>
+</head>
+<body>
+<div class="page">
+  <section class="hero">
+    <div class="ring" style="width:calc(var(--u)*110);height:calc(var(--u)*110);right:-50%;top:-60%"></div>
+    <div class="photo"><img src="assets/sami.png" alt=""></div>
+    <div class="lead">
+      <span class="eyebrow">Eduskuntavaalit 2027</span>
+      <p class="name">Sami<br>Elmeranta</p>
+      <p class="goal">eduskuntaan</p>
+    </div>
+  </section>
+
+  <p class="about">Kolmen lapsen isä, Varsinais-Suomen puolestapuhuja, ahkera työntekijä ja hyväntekijä.<b>Valmiina edustamaan sinua.</b></p>
+
+  <section class="grid" id="grid"></section>
+
+  <footer class="foot">
+    <img class="logo" src="assets/liike-nyt-logo.png" alt="Liike Nyt">
+    <div class="info">
+      <p class="url">www.samielmeranta.fi</p>
+      <p class="date">Vaalipäivä <b>su 18.4.2027</b></p>
+    </div>
+    <p class="payer">Maksaja: Sami Elmeranta</p>
+  </footer>
+</div>
+<script>
+  // [alue, tyyli, ikoni, otsikko, teksti]
+  const themes = [
+    ['tyo', 'big', 'briefcase', 'Työpaikat ja toimeentulo', 'Työn pitää aina kannattaa. Omasta työstä enemmän käteen.'],
+    ['yri', 'dark', 'rocket', 'Yrittäjyys sujuvaksi', 'Vähemmän byrokratiaa.'],
+    ['vs', 'dark', 'map', 'Vahva Varsinais-Suomi', 'Alueelle vahva ääni.'],
+    ['lap', 'soft', 'baby', 'Lapset ja nuoret', 'Turvallinen koulu kaikille.'],
+    ['maa', 'soft', 'globe', 'Maahanmuutto', 'Työhön johtavaa.'],
+  ];
+  const q = new URLSearchParams(location.search);
+  document.documentElement.style.setProperty('--w', q.get('w') + 'px');
+  document.documentElement.style.setProperty('--h', q.get('h') + 'px');
+  // Ikonit (lucide) tuodaan renderöijästä: assets/icons.json.
+  const icons = window.__icons || {};
+  const grid = document.getElementById('grid');
+  for (const [area, style, ic, title, text] of themes) {
+    const d = document.createElement('div');
+    d.className = 'box ' + style;
+    d.style.gridArea = area;
+    d.innerHTML = `<span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">${icons[ic] || ''}</svg></span><div><h3></h3><p></p></div>`;
+    d.querySelector('h3').textContent = title;
+    d.querySelector('p').textContent = text;
+    grid.appendChild(d);
+  }
+</script>
+</body>
+</html>
