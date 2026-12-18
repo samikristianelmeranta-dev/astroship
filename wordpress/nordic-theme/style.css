@@ -3,7 +3,7 @@ Theme Name: Nordic Ikkunat & Ovet
 Theme URI: https://ikkunakauppias.fi
 Author: Nordic Ikkunat & Ovet Oy
 Description: Räätälöity WordPress-teema Nordic Ikkunat & Ovet -sivustolle. Versio 2: moderni design-järjestelmä, animaatiot, tarjouslomake-modaali, parannettu tekninen SEO (JSON-LD @graph, Open Graph, kuvaoptimointi) sekä AI-haun tuki (llms.txt).
-Version: 2.15.0
+Version: 2.15.1
 Requires at least: 6.3
 Requires PHP: 7.4
 Text Domain: nordic
@@ -1119,6 +1119,13 @@ table.price-table, .article-body table {
 .calc-banner .btn[style] { background: #fff !important; color: var(--pine-dim) !important; }
 
 .prose { max-width: 820px; }
+.archive-list { list-style: none; margin: 32px 0 0; padding: 0; display: grid; gap: 0; border-top: 1px solid var(--line); }
+.archive-list li { padding: 24px 0; border-bottom: 1px solid var(--line); }
+.archive-list h2 { font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem); margin: 0 0 8px; }
+.archive-list h2 a { text-decoration: none; color: var(--ink); }
+.archive-list h2 a:hover { color: var(--pine); text-decoration: underline; }
+.archive-list p { margin: 0; color: var(--ink-2); }
+.prose .nav-links { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
 .prose .lead { font-size: clamp(1.15rem, 1.05rem + 0.5vw, 1.4rem); color: var(--ink); font-weight: 500; line-height: 1.5; }
 .prose h3 { margin-top: 36px; }
 .prose h4 { margin-top: 24px; margin-bottom: 12px; }

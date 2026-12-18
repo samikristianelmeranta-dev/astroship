@@ -10,7 +10,7 @@
 
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-define( 'NORDIC_VERSION', '2.15.0' );
+define( 'NORDIC_VERSION', '2.15.1' );
 
 /**
  * Vanhat sivukohtaiset tyylit (_nordic_page_css) saa tarvittaessa takaisin päälle
@@ -922,6 +922,13 @@ function nordic_hidden_slugs() {
  * etusivulle (ei noindexiä, jotta signaalit eivät ole ristiriidassa).
  */
 function nordic_robots( $robots ) {
+	// Arkistot ja haku (kategoria, avainsana, kirjoittaja, päivämäärä) toistavat artikkelien sisältöä
+	// ja kilpailevat palvelusivujen kanssa: ei hakutuloksiin, mutta linkkejä saa seurata.
+	if ( is_category() || is_tag() || is_author() || is_date() || is_search() || ( is_home() && ! is_front_page() ) ) {
+		$robots['noindex'] = true;
+		$robots['follow']  = true;
+		return $robots;
+	}
 	if ( is_singular( 'page' ) && in_array( get_post_field( 'post_name', get_queried_object_id() ), nordic_hidden_slugs(), true ) ) {
 		$robots['noindex'] = true;
 		$robots['follow']  = true;
@@ -1908,6 +1915,12 @@ add_action( 'customize_register', function ( $wp_customize ) {
 add_filter( 'wp_sitemaps_add_provider', function ( $provider, $name ) {
 	return in_array( $name, array( 'users', 'taxonomies' ), true ) ? false : $provider;
 }, 10, 2 );
+
+// Varmistus: taksonomioiden sivukartta tyhjäksi, vaikka jokin lisäosa ottaisi sen takaisin käyttöön.
+add_filter( 'wp_sitemaps_taxonomies', '__return_empty_array' );
+
+/** Arkiston otsikko ilman etuliitettä "Kategoria:" tai "Avainsana:". */
+add_filter( 'get_the_archive_title_prefix', '__return_empty_string' );
 
 /** Pitkissä otsikoissa ei loppuliitettä "– Nordic Ikkunat & Ovet", ettei Google katkaise otsikkoa. */
 add_filter( 'document_title_parts', function ( $parts ) {
