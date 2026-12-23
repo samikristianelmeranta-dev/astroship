@@ -19,6 +19,12 @@ function nap_settings_defaults() {
 		'auto_watch'     => 1,
 		'auto_digest'    => 1,
 		'offer_reminders' => 1,
+		'offer_staff_reminders' => 1,
+		'offer_staff_days' => 5,
+		'accept_code'    => 1,
+		'review_enabled' => 1,
+		'review_days'    => 3,
+		'review_url'     => 'https://share.google/GQp4H3j5zkapUQyMK',
 		'inbox_enabled'  => 0,
 		'inbox_host'     => 'localhost',
 		'inbox_port'     => 993,
@@ -138,6 +144,12 @@ add_action( 'admin_init', function () {
 				'auto_watch'    => empty( $in['auto_watch'] ) ? 0 : 1,
 				'auto_digest'   => empty( $in['auto_digest'] ) ? 0 : 1,
 				'offer_reminders' => empty( $in['offer_reminders'] ) ? 0 : 1,
+				'offer_staff_reminders' => empty( $in['offer_staff_reminders'] ) ? 0 : 1,
+				'offer_staff_days' => max( 2, min( 30, absint( $in['offer_staff_days'] ?? 5 ) ) ),
+				'accept_code'   => empty( $in['accept_code'] ) ? 0 : 1,
+				'review_enabled' => empty( $in['review_enabled'] ) ? 0 : 1,
+				'review_days'   => max( 0, min( 30, absint( $in['review_days'] ?? 3 ) ) ),
+				'review_url'    => esc_url_raw( $in['review_url'] ?? '' ),
 				'inbox_enabled' => empty( $in['inbox_enabled'] ) ? 0 : 1,
 				'inbox_host'    => sanitize_text_field( $in['inbox_host'] ?? 'localhost' ) ?: 'localhost',
 				'inbox_port'    => absint( $in['inbox_port'] ?? 993 ) ?: 993,
@@ -188,7 +200,14 @@ function nap_settings_page() {
 					<p class="description">Tarkka ajoitus: cPanel → Cron Jobs → kerran tunnissa <code>wget -q -O /dev/null <?php echo esc_html( site_url( 'wp-cron.php?doing_wp_cron' ) ); ?></code></p></td></tr>
 				<tr><th scope="row">Tarjoukset</th>
 					<td><label>Voimassa oletuksena <input type="number" min="1" max="365" name="nap_settings[offer_days]" value="<?php echo (int) $s['offer_days']; ?>" style="width:70px"> päivää</label><br>
-					<label><input type="checkbox" name="nap_settings[offer_reminders]" value="1" <?php checked( $s['offer_reminders'] ); ?>> Muistuta asiakasta avoimesta tarjouksesta 3 ja 7 päivän kohdalla sekä 2 päivää ennen voimassaolon päättymistä</label></td></tr>
+					<label><input type="checkbox" name="nap_settings[offer_reminders]" value="1" <?php checked( $s['offer_reminders'] ); ?>> Muistuta asiakasta avoimesta tarjouksesta 3 ja 7 päivän kohdalla sekä 2 päivää ennen voimassaolon päättymistä</label><br>
+					<label><input type="checkbox" name="nap_settings[offer_staff_reminders]" value="1" <?php checked( ! empty( $s['offer_staff_reminders'] ) ); ?>> Muistuta vastuumyyjää, kun asiakas ei ole vastannut tarjoukseen <input type="number" min="2" max="30" name="nap_settings[offer_staff_days]" value="<?php echo (int) $s['offer_staff_days']; ?>" style="width:60px"> päivään, kun tarjous on vanhenemassa (2 pv) ja kun se on vanhentunut</label><br>
+					<label><input type="checkbox" name="nap_settings[accept_code]" value="1" <?php checked( ! empty( $s['accept_code'] ) ); ?>> Asiakas vahvistaa tarjouksen hyväksynnän sähköpostiin tulevalla kertakoodilla</label>
+					<p class="description">Hyväksynnästä tallentuu todiste: hyväksyjän nimi, sähköposti, kellonaika, IP-osoite ja tarjouksen versio. Jos asiakkaalla ei ole sähköpostia, hyväksyntä toimii ilman koodia.</p></td></tr>
+				<tr><th scope="row">Arvostelupyyntö</th>
+					<td><label><input type="checkbox" name="nap_settings[review_enabled]" value="1" <?php checked( ! empty( $s['review_enabled'] ) ); ?>> Pyydä asiakkaalta Google-arvostelua <input type="number" min="0" max="30" name="nap_settings[review_days]" value="<?php echo (int) $s['review_days']; ?>" style="width:60px"> päivää kohteen valmistumisen jälkeen</label>
+					<p><label>Arvostelulinkki <input name="nap_settings[review_url]" type="url" value="<?php echo esc_attr( $s['review_url'] ); ?>" class="regular-text" placeholder="https://g.page/r/…/review"></label></p>
+					<p class="description">Suora linkki löytyy Googlen yritysprofiilista kohdasta "Pyydä arvosteluja". Sama asiakas saa pyynnön vain kerran, eikä sitä lähetetä, jos luovutuksen huomautukset ovat vielä auki. Tyhjällä linkillä pyyntöjä ei lähetetä.</p></td></tr>
 				<tr><th scope="row">Saapuneet (sähköposti)</th>
 					<td><label><input type="checkbox" name="nap_settings[inbox_enabled]" value="1" <?php checked( $s['inbox_enabled'] ); ?>> Hae keräyslaatikon viestit CRM:ään viiden minuutin välein ja tunnista viestin tyyppi</label>
 					<p class="description">cPanel → Email Accounts: luo laatikko (esim. crm@ikkunakauppias.fi). cPanel → Forwarders: ohjaa myynti@ ja info@ myös tähän laatikkoon. CRM poistaa haetut viestit keräyslaatikosta; alkuperäiset jäävät myynti@- ja info@-laatikoihin.</p>
@@ -244,10 +263,10 @@ function nap_settings_page() {
 			<p class="description">Jokainen saa sähköpostiin linkin oman salasanan asettamiseen. Olemassa olevaan tunnukseen lisätään vain osakkaan rooli.</p>
 		</form>
 		<?php endif; ?>
-		<p>Lisää osakkaat ja asentajat kohdassa Käyttäjät → Lisää uusi ja valitse rooli <b>Nordic: osakas</b> tai <b>Nordic: asentaja</b>.</p>
+		<p>Lisää henkilöt, vaihda rooli tai poista pääsy suoraan CRM:ssä: <a href="<?php echo esc_url( home_url( '/crm/#henkilot' ) ); ?>">CRM → Henkilöt</a>.</p>
 		<table class="widefat striped" style="max-width:720px"><thead><tr><th>Nimi</th><th>Rooli</th><th>Kaksivaiheinen</th></tr></thead><tbody>
 		<?php foreach ( $staff as $u ) : ?>
-			<tr><td><?php echo esc_html( $u['name'] ); ?></td><td><?php echo esc_html( 'osakas' === $u['role'] ? 'Osakas' : 'Asentaja' ); ?></td>
+			<tr><td><?php echo esc_html( $u['name'] ); ?></td><td><?php echo esc_html( 'osakas' === $u['role'] ? 'Osakas' : ( 'myyja' === $u['role'] ? 'Myyjä' : 'Asentaja' ) ); ?></td>
 			<td><?php echo $u['twofa'] ? 'Käytössä (2FA-lisäosa)' : ( $s['twofa'] ? 'Käytössä (sähköpostikoodi)' : 'Ei käytössä (käyttäjänimi + salasana)' ); // phpcs:ignore ?></td></tr>
 		<?php endforeach; ?>
 		</tbody></table>

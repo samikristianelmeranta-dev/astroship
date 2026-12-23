@@ -5,6 +5,7 @@
  *  - aamukooste arkiaamuisin henkilökunnalle
  *  - liidivahti: tarjouspyyntö ilman reaktiota 24 h → muistutus vastuumyyjälle, 48 h → muille osakkaille
  *  - jumissa-vahti: yli 14 päivää samassa vaiheessa → maanantain koosteeseen
+ *  - tarjousten seuranta, arvostelupyyntö ja Oma päivä -lista: ks. followup.php
  * Ajastus: WordPressin cron (tunneittain). Täsmällisyyttä varten cPanelin cron-ajo, ks. README.
  */
 
@@ -104,7 +105,7 @@ function nap_lead_watch() {
 	$e_t = nap_table( 'events' );
 	$k_t = nap_table( 'tasks' );
 	$limit = gmdate( 'Y-m-d H:i:s', current_time( 'timestamp' ) - DAY_IN_SECONDS );
-	$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $p_t WHERE stage = 0 AND created_at < %s ORDER BY created_at ASC LIMIT 50", $limit ), ARRAY_A ); // phpcs:ignore
+	$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $p_t WHERE stage = 0 AND lost IS NULL AND created_at < %s ORDER BY created_at ASC LIMIT 50", $limit ), ARRAY_A ); // phpcs:ignore
 	foreach ( $rows as $p ) {
 		$reacted = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $e_t WHERE project_id = %d AND user_id IS NOT NULL", $p['id'] ) ) // phpcs:ignore
 			+ (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $k_t WHERE project_id = %d AND done_at IS NOT NULL", $p['id'] ) ); // phpcs:ignore
@@ -167,6 +168,16 @@ function nap_digest_for( WP_User $u ) {
 			$out[] = '• ' . $t['title'] . ( $t['name'] && false === strpos( $t['title'], $t['name'] ) ? ' (' . $t['name'] . ')' : '' ) . $late;
 		}
 	}
+	// Omat avoimet tarjoukset, jotka ovat vanhenemassa tai vanhentuneet: nyt on aika soittaa.
+	$exp = array_filter( nap_today_data( (int) $u->ID )['offers'], function ( $o ) {
+		return $o['mine'] && ( $o['expired'] || ( null !== $o['left'] && $o['left'] <= 2 ) );
+	} );
+	if ( $exp ) {
+		$out[] = 'Vanhenevat tarjoukset (' . count( $exp ) . '):';
+		foreach ( $exp as $o ) {
+			$out[] = '• ' . $o['customer'] . ' – ' . ( $o['expired'] ? 'vanhentunut ' : 'voimassa ' ) . date_i18n( 'j.n.', strtotime( $o['valid_until'] ) ) . ( $o['expired'] ? '' : ' asti' ) . ( $o['viewed'] ? ', asiakas on avannut' : ', ei avattu' );
+		}
+	}
 	if ( user_can( $u, 'nap_all' ) ) {
 		$since = gmdate( 'Y-m-d H:i:s', current_time( 'timestamp' ) - ( 1 === (int) current_time( 'N' ) ? 3 : 1 ) * DAY_IN_SECONDS );
 		$new   = $wpdb->get_results( $wpdb->prepare( "SELECT p.title, p.address, c.name FROM $p_t p JOIN $c_t c ON c.id = p.customer_id WHERE p.created_at >= %s ORDER BY p.created_at DESC LIMIT 20", $since ), ARRAY_A ); // phpcs:ignore
@@ -178,7 +189,7 @@ function nap_digest_for( WP_User $u ) {
 		}
 		if ( 1 === (int) current_time( 'N' ) ) {
 			$old   = gmdate( 'Y-m-d H:i:s', current_time( 'timestamp' ) - 14 * DAY_IN_SECONDS );
-			$stuck = $wpdb->get_results( $wpdb->prepare( "SELECT p.title, p.stage, p.updated_at, c.name FROM $p_t p JOIN $c_t c ON c.id = p.customer_id WHERE p.stage BETWEEN 1 AND 5 AND p.updated_at < %s ORDER BY p.updated_at ASC LIMIT 20", $old ), ARRAY_A ); // phpcs:ignore
+			$stuck = $wpdb->get_results( $wpdb->prepare( "SELECT p.title, p.stage, p.updated_at, c.name FROM $p_t p JOIN $c_t c ON c.id = p.customer_id WHERE p.stage BETWEEN 1 AND 5 AND p.lost IS NULL AND p.updated_at < %s ORDER BY p.updated_at ASC LIMIT 20", $old ), ARRAY_A ); // phpcs:ignore
 			if ( $stuck ) {
 				$out[] = 'Jumissa yli 2 viikkoa (' . count( $stuck ) . '):';
 				foreach ( $stuck as $s ) {

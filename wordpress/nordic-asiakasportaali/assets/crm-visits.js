@@ -34,8 +34,9 @@
     var end = add(week, 6);
     main.innerHTML = head('Kalenteri', 'Viikko ' + dayName(week) + ' – ' + dayName(end), '<div class="actions" style="margin:0">' +
       '<a class="btn" href="#kalenteri-' + add(week, -7) + '" aria-label="Edellinen viikko">‹</a><a class="btn" href="#kalenteri-' + monday(S.today) + '">Tämä viikko</a>' +
-      '<a class="btn" href="#kalenteri-' + add(week, 7) + '" aria-label="Seuraava viikko">›</a><button class="btn p" id="vnew">+ Uusi käynti</button></div>') + '<div class="card"><p class="muted">Ladataan…</p></div>';
+      '<a class="btn" href="#kalenteri-' + add(week, 7) + '" aria-label="Seuraava viikko">›</a><button class="btn" id="vfeed">Puhelimen kalenteriin</button><button class="btn p" id="vnew">+ Uusi käynti</button></div>') + '<div class="card"><p class="muted">Ladataan…</p></div>';
     document.getElementById('vnew').addEventListener('click', function () { visitForm({ date: S.today > week && S.today <= end ? S.today : week }); });
+    document.getElementById('vfeed').addEventListener('click', feedDialog);
     api('visits?from=' + week + '&to=' + end).then(function (list) {
       list = list.filter(function (v) { return v.status !== 'cancelled'; });
       var days = []; for (var i = 0; i < 7; i++) days.push(add(week, i));
@@ -66,6 +67,43 @@
         c.addEventListener('click', function (e) { if (e.target.closest('.vchip')) return; visitForm({ date: c.getAttribute('data-date'), installer_id: +c.getAttribute('data-user') || null }); });
       });
     }).catch(fail);
+  }
+
+  /* ---------- Kalenterisyöte puhelimen kalenteriin ---------- */
+  function feedDialog() {
+    api('calendar-feed').then(function (u) { drawFeed(u); }).catch(fail);
+  }
+  function drawFeed(u) {
+    var old = document.getElementById('feedm'); if (old) old.remove();
+    var m = document.createElement('div'); m.className = 'modal'; m.id = 'feedm';
+    var block = function (title, sub, url, webcal) {
+      return '<div class="feedb"><b>' + title + '</b><div class="small muted">' + sub + '</div>' +
+        '<div class="form" style="margin-top:8px"><input class="grow" readonly value="' + esc(url) + '" aria-label="' + title + ': osoite"><button type="button" class="btn" data-copy="' + esc(url) + '">Kopioi</button>' +
+        '<a class="btn p" href="' + esc(webcal) + '">Avaa kalenterissa</a></div></div>';
+    };
+    m.innerHTML = '<div class="card" role="dialog" aria-modal="true" aria-label="Puhelimen kalenteri"><h2>Käynnit puhelimen kalenteriin</h2>' +
+      '<p class="small muted" style="margin:0 0 12px">Tilaa kalenteri kerran, niin mittaukset, asennukset ja muut käynnit näkyvät puhelimesi omassa kalenterissa ja päivittyvät itsestään.</p>' +
+      block('Omat käynnit', 'Käynnit, joihin sinut on merkitty tekijäksi.', u.own, u.own_webcal) +
+      block(V.isOwner() ? 'Kaikkien käynnit' : 'Kaikki näkemäni käynnit', V.isOwner() ? 'Koko yrityksen kalenteri.' : 'Myös omien kohteidesi muut käynnit.', u.all, u.all_webcal) +
+      '<p class="small muted" style="margin:12px 0 0"><b>iPhone:</b> paina Avaa kalenterissa ja valitse Tilaa. <b>Google-kalenteri (Android):</b> kopioi osoite, avaa calendar.google.com tietokoneella → Muut kalenterit + → URL-osoitteesta ja liitä osoite. Google päivittää tilatun kalenterin viiveellä, joten uusi käynti voi näkyä vasta useiden tuntien kuluttua.</p>' +
+      '<p class="small muted" style="margin:8px 0 0">Osoite on henkilökohtainen ja toimii ilman kirjautumista, joten älä jaa sitä. Jos osoite päätyy vääriin käsiin, vaihda se: vanha lakkaa toimimasta heti.</p>' +
+      '<div class="actions"><button type="button" class="btn" data-x>Sulje</button><button type="button" class="btn danger" data-reset>Vaihda osoite</button></div></div>';
+    document.body.appendChild(m);
+    m.addEventListener('click', function (e) {
+      if (e.target === m || e.target.closest('[data-x]')) { m.remove(); return; }
+      var c = e.target.closest('[data-copy]');
+      if (c) {
+        var url = c.getAttribute('data-copy');
+        var done = function () { toast('Osoite kopioitu'); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done).catch(function () { c.previousElementSibling.select(); });
+        else { c.previousElementSibling.select(); try { document.execCommand('copy'); done(); } catch (err) { /* valittu: kopioi käsin */ } }
+        return;
+      }
+      if (e.target.closest('[data-reset]')) {
+        if (!confirm('Vaihdetaanko kalenterin osoite? Nykyinen tilaus lakkaa päivittymästä, ja kalenteri pitää tilata uudelleen uudella osoitteella.')) return;
+        api('calendar-feed', { method: 'POST' }).then(function (nu) { toast('Osoite vaihdettu'); drawFeed(nu); }).catch(fail);
+      }
+    });
   }
 
   /* ---------- Käynnin lomake (uusi tai muokkaus) ---------- */

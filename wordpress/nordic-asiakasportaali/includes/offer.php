@@ -255,7 +255,7 @@ function nap_api_offer( WP_REST_Request $req ) {
 		'reminders'   => array(),
 	);
 	$prev = (int) $p['stage'];
-	$upd = array( 'offer' => $offer, 'stage' => max( 2, $prev ) );
+	$upd = array( 'offer' => $offer, 'stage' => max( 2, $prev ), 'lost' => null ); // uusi tarjous palauttaa "ei ostanut" -kohteen myyntiin
 	if ( $sum > 0 ) {
 		$upd['value'] = $sum;
 	}
@@ -317,11 +317,38 @@ function nap_customer_offer_action( $c, $action ) {
 	if ( ! nap_offer_open( $offer ) ) {
 		return 'suljettu';
 	}
-	if ( 'offer_accept' === $action ) {
+	$need_code = nap_accept_code_required( $c );
+	// Vaihe 1: asiakas kirjoittaa nimensä ja hyväksyy ehdot → koodi sähköpostiin.
+	if ( 'offer_code' === $action ) {
+		if ( ! $need_code ) {
+			return 'virhe';
+		}
 		if ( empty( $_POST['terms'] ) ) { // phpcs:ignore
 			return 'ehdot';
 		}
-		$r = nap_record_approval( $p, array( 'value' => $offer['sum'] > 0 ? $offer['sum'] : $p['value'], 'price_in_pdf' => 'pdf' === ( $offer['mode'] ?? '' ), 'how' => 'portaali', 'payment' => 'auki', 'note' => '', 'by' => 0, 'by_name' => $c['name'], 'confirm' => true ) );
+		$name = mb_substr( trim( sanitize_text_field( wp_unslash( $_POST['signer'] ?? '' ) ) ), 0, 120 ); // phpcs:ignore
+		if ( mb_strlen( $name ) < 3 ) {
+			return 'nimi';
+		}
+		return nap_accept_code_send( $c, $p, $name );
+	}
+	if ( 'offer_code_cancel' === $action ) {
+		delete_transient( nap_accept_code_key( $p ) );
+		return 'peruttu';
+	}
+	if ( 'offer_accept' === $action ) {
+		$verify  = null;
+		$by_name = $c['name'];
+		if ( $need_code ) {
+			$verify = nap_accept_code_verify( $c, $p, wp_unslash( $_POST['code'] ?? '' ) ); // phpcs:ignore
+			if ( ! is_array( $verify ) ) {
+				return $verify;
+			}
+			$by_name = $verify['name'] ?: $c['name'];
+		} elseif ( empty( $_POST['terms'] ) ) { // phpcs:ignore
+			return 'ehdot';
+		}
+		$r = nap_record_approval( $p, array( 'value' => $offer['sum'] > 0 ? $offer['sum'] : $p['value'], 'price_in_pdf' => 'pdf' === ( $offer['mode'] ?? '' ), 'how' => 'portaali', 'payment' => 'auki', 'note' => '', 'by' => 0, 'by_name' => $by_name, 'confirm' => true, 'verify' => $verify ) );
 		return is_wp_error( $r ) ? 'virhe' : 'hyvaksytty';
 	}
 	if ( 'offer_question' === $action ) {

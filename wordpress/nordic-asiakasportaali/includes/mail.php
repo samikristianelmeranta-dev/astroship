@@ -159,6 +159,10 @@ function nap_mail_approval( $customer, $project, $a, $link ) {
 		'Kohde: ' . $project['title'] . ( $project['address'] ? ', ' . $project['address'] : '' ) . "\n"
 			. ( ! empty( $a['price_in_pdf'] ) || $a['value'] <= 0 ? 'Hinta ja erittely: tarjouksen (PDF) mukaan' : 'Hinta: ' . number_format( (float) $a['value'], 0, ',', ' ' ) . ' € (sis. alv)' ),
 	);
+	if ( ! empty( $a['verify'] ) ) {
+		$vf      = $a['verify'];
+		$lines[] = 'Hyväksyjä: ' . $vf['name'] . "\n" . 'Vahvistettu osoitteeseen ' . $vf['email'] . ' lähetetyllä kertakoodilla ' . date_i18n( 'j.n.Y \k\l\o G.i', strtotime( $vf['at'] ) ) . '.';
+	}
 	$delivery = nap_delivery( $project );
 	$lines[]  = 'Toimitustapa: ' . nap_deliveries()[ $delivery ] . '.';
 	$day      = 'asennus' === $delivery ? 'asennuspäivän' : 'toimituspäivän';

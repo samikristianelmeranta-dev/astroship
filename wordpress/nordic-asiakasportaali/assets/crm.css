@@ -274,3 +274,24 @@ details.more>summary{cursor:pointer;color:var(--muted);font-size:13.5px;font-wei
 .attlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
 .attlist li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-weight:400;font-size:14px;color:var(--ink)}
 .attlist li > span{min-width:0;overflow-wrap:anywhere}
+
+/* Oma päivä: tehtävälista */
+.task.dayrow{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.task.dayrow .r{display:flex;gap:6px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.daysect{margin-top:16px}.daysect:first-of-type{margin-top:4px}
+.daysect>h3{display:flex;align-items:center;gap:8px;margin:0}
+.daysect>h3 .cnt{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--accent-soft);color:var(--accent);font-size:11.5px;font-weight:700}
+.daysect>p{margin:2px 0 2px}
+.card>h2 .r .seg{margin-left:8px;vertical-align:middle}
+/* Henkilöt */
+.staffrow{display:grid;grid-template-columns:minmax(0,1fr) 130px auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.staffrow select{border:1px solid var(--line);background:var(--surface2);border-radius:9px;padding:7px 10px;min-width:0}
+.staffrow .small{overflow-wrap:anywhere}
+@media (max-width:640px){.staffrow{grid-template-columns:minmax(0,1fr) 120px}.staffrow .actions{grid-column:1/-1}}
+/* Kalenterisyöte */
+.feedb{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px}
+.feedb .form{margin-top:8px}
+/* Asiakas ei ostanut */
+.lostbox{border:1px solid var(--crit);background:var(--crit-soft);border-radius:10px;padding:10px 12px;margin-top:10px}
+.lostbox b{color:var(--crit)}
+.lost-top{margin-top:8px}

@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Nordic Asiakasportaali
  * Description:       Asiakasportaali "Oma kohde" ja Nordicin myynnin ja projektien hallinta (CRM): asiakkaat, kohteet, myyntiputki, tehtävät ja käyttöoikeudet. Vaihe 1.
- * Version:           0.16.0
+ * Version:           0.17.0
  * Author:            Nordic Ikkunat & Ovet Oy
  * Requires at least: 6.2
  * Requires PHP:      7.4
@@ -12,8 +12,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'NAP_VERSION', '0.16.0' );
-define( 'NAP_DB_VERSION', '11' ); // 11: rooli Nordic: myyjä ja Saapuneet-oikeus
+define( 'NAP_VERSION', '0.17.0' );
+define( 'NAP_DB_VERSION', '12' ); // 12: kohteen merkintä "asiakas ei ostanut" (sarake lost)
 define( 'NAP_FILE', __FILE__ );
 define( 'NAP_DIR', __DIR__ );
 define( 'NAP_URL', plugin_dir_url( __FILE__ ) );
@@ -29,8 +29,12 @@ require_once NAP_DIR . '/includes/intake.php';
 require_once NAP_DIR . '/includes/huolto-form.php';
 require_once NAP_DIR . '/includes/automation.php';
 require_once NAP_DIR . '/includes/offer.php';
+require_once NAP_DIR . '/includes/accept-code.php';
 require_once NAP_DIR . '/includes/inbox.php';
 require_once NAP_DIR . '/includes/visits.php';
+require_once NAP_DIR . '/includes/followup.php';
+require_once NAP_DIR . '/includes/calendar-feed.php';
+require_once NAP_DIR . '/includes/staff.php';
 require_once NAP_DIR . '/includes/rest.php';
 require_once NAP_DIR . '/includes/routes.php';
 

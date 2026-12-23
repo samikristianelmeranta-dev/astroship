@@ -13,6 +13,7 @@
   function uname(id) { var u = user(id); return u ? u.name : ''; }
   function isOwner() { return S.me && S.me.role === 'osakas'; }
   function canInbox() { return S.me && (S.me.role === 'osakas' || S.me.inbox); } // Saapuneet: osakkaat, myyjät ja asetuksella asentajat
+  function canStaff() { return !!(S.me && S.me.staff); } // henkilöiden hallinta: vain osakkaat
   function isSeller(u) { return u.role === 'osakas' || u.role === 'myyja'; }
   function toast(m, err) { var t = document.getElementById('toast'); t.textContent = m; t.className = 'toast on' + (err ? ' err' : ''); clearTimeout(t._h); t._h = setTimeout(function () { t.className = 'toast'; }, 2800); }
 
@@ -39,6 +40,7 @@
     ['tehtavat', 'Tehtävät', 'M4 6l2 2 4-4M4 14l2 2 4-4M13 6h7M13 14h7'],
     ['laskuri', 'Laskuri', 'M6 3h12v18H6zM9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01'],
     ['saapuneet', 'Saapuneet', 'M3 6h18v12H3zM3 7l9 6 9-6'],
+    ['henkilot', 'Henkilöt', 'M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2 20c.6-3.500 3.200-5.500 7-5.500s6.400 2 7 5.500M17 11a3 3 0 100-6M18.500 14.800c2 .700 3.200 2.400 3.500 5.200'],
     ['uusi', 'Uusi tarjouspyyntö', 'M12 5v14M5 12h14']
   ];
   function route() { var h = (location.hash || '#paiva').slice(1); var m = /^asiakas-(\d+)$/.exec(h); if (m) return { v: 'asiakkaat', id: +m[1] }; m = /^uusi-(\d+)$/.exec(h); if (m) return { v: 'uusi', id: +m[1] }; m = /^saapunut-(\d+)$/.exec(h); if (m) return { v: 'saapuneet', id: +m[1] };
@@ -46,7 +48,7 @@
     m = /^kaynti-(\d+)$/.exec(h); return m ? { v: 'kalenteri', visit: +m[1] } : { v: h || 'paiva' }; }
   function drawNav(v) {
     var open = S.tasks.filter(function (t) { return t.assignee_id === S.me.id && !t.done; }).length;
-    document.getElementById('nav').innerHTML = VIEWS.filter(function (x) { return x[0] !== 'saapuneet' || canInbox(); }).map(function (x) {
+    document.getElementById('nav').innerHTML = VIEWS.filter(function (x) { return (x[0] !== 'saapuneet' || canInbox()) && (x[0] !== 'henkilot' || canStaff()); }).map(function (x) {
       return '<a href="#' + x[0] + '" class="' + (x[0] === v ? 'on' : '') + '"' + (x[0] === v ? ' aria-current="page"' : '') + '><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + x[2] + '"/></svg>' + x[1] + (x[0] === 'tehtavat' && open ? '<span class="cnt">' + open + '</span>' : '') + (x[0] === 'saapuneet' && S.inboxNew ? '<span class="cnt">' + S.inboxNew + '</span>' : '') + '</a>';
     }).join('');
     document.getElementById('who').innerHTML = '<b>' + esc(S.me.name) + '</b>' + (isOwner() ? 'Osakas' : S.me.role === 'myyja' ? 'Myyjä' : 'Asentaja') +
@@ -73,12 +75,53 @@
   });
 
   /* ---------- Näkymät ---------- */
-  function viewDay() {
+  /* Oma päivä: mitä pitää tehdä nyt. Lista haetaan palvelimelta (today), laatat ja tehtävät muistista. */
+  function ago(hours) { return hours < 1 ? 'juuri nyt' : hours < 24 ? hours + ' h' : Math.floor(hours / 24) + ' pv'; }
+  function telLink(x) { return x.phone ? '<a class="btn sm" href="tel:' + esc(String(x.phone).replace(/[^\d+]/g, '')) + '" aria-label="Soita: ' + esc(x.customer) + '">📞</a>' : ''; }
+  function dayRow(x, sub, right, href) {
+    var o = S.dayScope === 'kaikki' ? user(x.owner_id) : null;
+    return '<div class="task dayrow"><div><div class="t"><a href="' + (href || '#asiakas-' + x.customer_id) + '">' + esc(x.customer) + '</a></div><div class="m">' + esc(sub) + '</div></div>' +
+      '<div class="r">' + right + (o ? ' <span class="av" title="' + esc(o.name) + '">' + esc(o.ini) + '</span>' : '') + ' ' + telLink(x) + '</div></div>';
+  }
+  function offerPill(x) {
+    if (x.expired) return '<span class="pill crit">Vanhentunut ' + esc(fdate(x.valid_until)) + '</span>';
+    if (x.left !== null && x.left <= 2) return '<span class="pill gold">' + (x.left === 0 ? 'Vanhenee tänään' : x.left === 1 ? 'Vanhenee huomenna' : 'Vanhenee ' + esc(fdate(x.valid_until))) + '</span>';
+    return '<span class="pill">' + (x.days === 0 ? 'Lähetetty tänään' : x.days + ' pv sitten') + '</span>';
+  }
+  function dayList(D) {
+    var pick = function (l) { return (l || []).filter(function (x) { return S.dayScope === 'kaikki' || x.mine; }); };
+    var where = function (x) { return [x.title, x.address].filter(Boolean).join(' · '); };
+    var sects = [
+      ['Uudet yhteydenotot', 'Soita ja sovi mittaus', pick(D.new), function (x) {
+        return dayRow(x, where(x), '<span class="pill ' + (x.hours >= 24 ? 'crit' : 'gold') + '">Odottanut ' + ago(x.hours) + '</span>'); }],
+      ['Tee tarjous', 'Mittaus on tehty tai mitat saatu, tarjous lähettämättä', pick(D.quote), function (x) {
+        return dayRow(x, where(x), x.measured ? '<span class="pill">Mitattu ' + esc(fdate(x.measured)) + '</span>' : ''); }],
+      ['Tarjoukset odottavat vastausta', 'Soita, jos asiakas ei ole vastannut. Vanhentuneelle lähetetään päivitetty tarjous.', pick(D.offers), function (x) {
+        return dayRow(x, [x.sum ? eur(x.sum) : '', x.viewed ? 'asiakas on avannut' : 'ei vielä avattu', x.days ? 'lähetetty ' + x.days + ' pv sitten' : 'lähetetty tänään'].filter(Boolean).join(' · '), offerPill(x)); }],
+      ['Sovi asennus- tai toimituspäivä', 'Tarjous on hyväksytty, päivää ei ole vielä kirjattu', pick(D.book), function (x) {
+        return dayRow(x, where(x), x.approved ? '<span class="pill good">Hyväksytty ' + esc(fdate(x.approved)) + '</span>' : ''); }],
+      ['Varmista asiakkaalle', 'Käynti on kirjattu, mutta asiakas ei ole saanut vahvistusta', pick(D.unconfirmed), function (x) {
+        return dayRow(x, x.label + ' ' + x.when + (x.installer_id ? ' · ' + uname(x.installer_id) : ''), '<span class="pill gold">Ei vahvistettu</span>'); }],
+      ['Asennukset ja toimitukset 7 päivän sisällä', '', pick(D.week), function (x) {
+        return dayRow(x, x.label + ' ' + x.when + (x.installer_id ? ' · ' + uname(x.installer_id) : '') + (x.address ? ' · ' + x.address : ''), x.confirmed ? '<span class="pill good">Varmistettu</span>' : '<span class="pill gold">Alustava</span>', '#kaynti-' + x.visit_id); }]
+    ].filter(function (x) { return x[2].length; });
+    var n = sects.reduce(function (a, x) { return a + x[2].length; }, 0);
+    var seg = isOwner() ? '<span class="seg" id="dayscope">' + [['omat', 'Omat'], ['kaikki', 'Kaikki']].map(function (f) { return '<button type="button" data-f="' + f[0] + '" class="' + (S.dayScope === f[0] ? 'on' : '') + '">' + f[1] + '</button>'; }).join('') + '</span>' : '';
+    return '<div class="card" style="margin-top:14px"><h2>Tehtävälista <span class="r">' + (n ? '<span class="muted">' + n + ' asiaa</span> ' : '') + seg + '</span></h2>' +
+      (sects.length ? sects.map(function (x) {
+        return '<div class="daysect"><h3>' + esc(x[0]) + ' <span class="cnt">' + x[2].length + '</span></h3>' + (x[1] ? '<p class="small muted">' + esc(x[1]) + '</p>' : '') + x[2].slice(0, 12).map(x[3]).join('') +
+          (x[2].length > 12 ? '<p class="small muted" style="margin:8px 0 0">ja ' + (x[2].length - 12) + ' muuta</p>' : '') + '</div>';
+      }).join('') : '<div class="empty">Ei avoimia asioita. Kaikki on hoidettu.</div>') + '</div>';
+  }
+  function viewDay(cached) {
+    if (!S.dayScope) S.dayScope = 'omat';
+    if (!cached) api('today').then(function (d) { S.day = d; if (route().v === 'paiva') viewDay(true); }).catch(function () {});
     var mine = S.tasks.filter(function (t) { return t.assignee_id === S.me.id && !t.done; });
     var late = mine.filter(function (t) { return t.due_date && t.due_date < S.today; }).length;
-    var offers = S.board.filter(function (p) { return p.stage === 2; });
-    var running = S.board.filter(function (p) { return p.stage >= 3 && p.stage < 6; });
-    var fresh = S.board.filter(function (p) { return p.stage === 0; });
+    var live = S.board.filter(function (p) { return !p.lost; });
+    var offers = live.filter(function (p) { return p.stage === 2; });
+    var running = live.filter(function (p) { return p.stage >= 3 && p.stage < 6; });
+    var fresh = live.filter(function (p) { return p.stage === 0; });
     var tiles = [
       ['Omat tehtävät', mine.length, late ? late + ' myöhässä' : 'ei myöhässä olevia'],
       ['Uudet tarjouspyynnöt', fresh.length, 'odottaa yhteydenottoa'],
@@ -87,14 +130,14 @@
     ];
     var warn = S.me.twofa === false ? '<div class="warn">Kaksivaiheinen tunnistautuminen ei ole käytössä tunnuksellasi. Ota se käyttöön profiilistasi.</div>' : '';
     var VV = window.NAPV.visits;
-    if (VV && !S.visitsToday) { S.visitsToday = []; VV.loadToday().then(function () { if (route().v === 'paiva') viewDay(); }).catch(function () {}); }
-    main.innerHTML = head('Hei, ' + S.me.name.split(' ')[0], 'Tehtävät ja tilanne yhdellä silmäyksellä') + warn + (VV ? VV.todayBlock() : '') +
+    if (VV && !S.visitsToday) { S.visitsToday = []; VV.loadToday().then(function () { if (route().v === 'paiva') viewDay(true); }).catch(function () {}); }
+    main.innerHTML = head('Hei, ' + S.me.name.split(' ')[0], 'Mitä tänään pitää tehdä') + warn + (VV ? VV.todayBlock() : '') +
       '<div class="grid g4">' + tiles.map(function (x) { return '<div class="card tile"><div class="lbl">' + x[0] + '</div><div class="val num">' + x[1] + '</div><div class="sub">' + esc(x[2]) + '</div></div>'; }).join('') + '</div>' +
-      '<div class="grid g2" style="margin-top:14px"><div class="card"><h2>Omat tehtävät <span class="r muted">' + mine.length + ' avointa</span></h2>' +
-      (mine.length ? mine.map(taskRow).join('') : '<div class="empty">Ei avoimia tehtäviä.</div>') + '</div>' +
-      '<div class="card"><h2>Uusimmat tarjouspyynnöt</h2>' + (fresh.length ? fresh.slice(0, 6).map(function (p) {
-        return '<div class="task" style="grid-template-columns:minmax(0,1fr) auto"><div><div class="t"><a href="#asiakas-' + p.customer_id + '">' + esc(p.customer) + '</a></div><div class="m">' + esc(p.title) + (p.address ? ' · ' + esc(p.address) : '') + '</div></div><div class="r muted">' + esc(fdate(p.updated_at)) + '</div></div>';
-      }).join('') : '<div class="empty">Ei uusia tarjouspyyntöjä.</div>') + '</div></div>';
+      (S.day ? dayList(S.day) : '<div class="card" style="margin-top:14px"><p class="muted" style="margin:0">Ladataan tehtävälistaa…</p></div>') +
+      '<div class="card" style="margin-top:14px"><h2>Omat tehtävät <span class="r muted">' + mine.length + ' avointa</span></h2>' +
+      (mine.length ? mine.map(taskRow).join('') : '<div class="empty">Ei avoimia tehtäviä.</div>') + '</div>';
+    var sc = document.getElementById('dayscope');
+    if (sc) sc.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { S.dayScope = b.getAttribute('data-f'); viewDay(true); } });
   }
 
   function viewBoard() {
@@ -103,7 +146,7 @@
     main.innerHTML = head('Myyntiputki', 'Kohteet vaiheen mukaan. Avaa kohde, niin näet seuraavan toimenpiteen.') +
       '<div class="board">' + cols.map(function (i) {
         var s = S.stages[i];
-        var items = S.board.filter(function (p) { return p.stage === i || (i === 3 && p.stage === 4); });
+        var items = S.board.filter(function (p) { return !p.lost && (p.stage === i || (i === 3 && p.stage === 4)); });
         var sum = items.reduce(function (a, p) { return a + p.value; }, 0);
         return '<div class="col"><h3><span>' + esc(s) + '</span><span class="muted num">' + items.length + '</span></h3><div class="sum num">' + (sum ? eur(sum) : '') + '</div>' +
           items.map(function (p) {
@@ -143,7 +186,7 @@
       '<select id="src" aria-label="Lähde"><option value="">Kaikki lähteet</option>' + srcs.map(function (s) { return '<option ' + (s === S.src ? 'selected' : '') + '>' + esc(s) + '</option>'; }).join('') + '</select></div>' +
       (isOwner() && list.length ? '<div class="selbar"><label><input type="checkbox" id="selall"> Valitse kaikki</label><button type="button" class="btn sm danger" id="seldel" hidden>Poista valitut</button></div>' : '') +
       '<div class="clist">' + (list.length ? list.map(function (c) {
-        var row = '<a href="#asiakas-' + c.id + '" class="' + (c.id === id ? 'on' : '') + '"><span><b>' + esc(c.name) + '</b><span class="small muted">' + esc(c.address || c.email) + '</span></span><span class="pill ' + (c.stage === 6 ? 'good' : c.stage === 2 ? 'gold' : '') + '">' + esc(S.stages[c.stage]) + '</span></a>';
+        var row = '<a href="#asiakas-' + c.id + '" class="' + (c.id === id ? 'on' : '') + '"><span><b>' + esc(c.name) + '</b><span class="small muted">' + esc(c.address || c.email) + '</span></span>' + (c.lost ? '<span class="pill crit">Ei ostanut</span>' : '<span class="pill ' + (c.stage === 6 ? 'good' : c.stage === 2 ? 'gold' : '') + '">' + esc(S.stages[c.stage]) + '</span>') + '</a>';
         return isOwner() ? '<div class="selrow"><input type="checkbox" data-sel="' + c.id + '" aria-label="Valitse ' + esc(c.name) + '">' + row + '</div>' : row;
       }).join('') : '<div class="empty">Ei asiakkaita. Uudet tarjouspyynnöt tulevat tänne automaattisesti.</div>') + '</div></div>' +
       '<div class="card" id="ccard">' + (id ? '<p class="muted">Ladataan…</p>' : '<div class="empty">Valitse asiakas listasta.</div>') + '</div></div>';
@@ -190,8 +233,11 @@
         (c.projects.length ? c.projects.map(function (p) {
           return '<div class="proj" data-proj="' + p.id + '"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>' + esc(p.title) + '</b>' + (p.delivery !== 'asennus' ? '<span class="pill gold">' + esc(S.deliveries[p.delivery]) + '</span>' : '') + '</div>' +
             '<div class="small muted">' + esc(p.address) + '</div>' + (p.details ? '<div class="small" style="white-space:pre-line;margin-top:6px">' + esc(p.details) + '</div>' : '') +
+            (p.lost ? '<div class="lostbox"><b>Asiakas ei ostanut</b><div class="small">' + esc(p.lost.reason_label) + (p.lost.note ? ': ' + esc(p.lost.note) : '') + '</div><div class="small muted">' + esc(fdate(p.lost.at)) + ' · kirjasi ' + esc(p.lost.by_name) + '. Kohde ei näy myyntiputkessa eikä tehtävälistoilla, eikä asiakkaalle lähde muistutuksia.</div>' +
+              '<div class="actions" style="margin-top:8px"><button type="button" class="btn sm" data-unlost="' + p.id + '">Palauta kohde myyntiin</button></div></div>' : '') +
             '<div class="offer-top" data-offw="' + p.id + '">' + (!p.approval ? '<button type="button" class="btn sm p" data-offer="' + p.id + '">' + (p.offer ? 'Tee päivitetty tarjous laskurilla' : 'Tee tarjous laskurilla') + '</button>' : '') + '</div>' +
-            flowBox(p, c) +
+            (!p.lost && p.stage < 6 ? '<div class="lost-top"><button type="button" class="btn sm danger" data-lost="' + p.id + '">Asiakas ei ostanut</button></div>' : '') + '<div data-lostw="' + p.id + '"></div>' +
+            (p.lost ? "" : flowBox(p, c)) +
             '<details class="more"><summary>Lisätiedot: arvo, asentaja, toimitustapa</summary><div class="fields" style="margin-top:10px">' +
             '<label class="fld">Arvo (€, sis. alv)<input data-f="value" type="number" min="0" step="10" value="' + (p.value || '') + '"></label>' +
             '<label class="fld">Asentaja<select data-f="installer_id">' + opt(S.users, p.installer_id, 'Ei valittu') + '</select></label>' +
@@ -263,15 +309,16 @@
         act: '<button type="button" class="btn sm p" data-offer="' + p.id + '">Tee tarjous</button>',
         extra: !o ? (!a ? '<button type="button" class="btn sm" data-offer="' + p.id + '">Tee tarjous</button>' : '') : o ? (o.attachments || []).map(function (at, i) { return '<a class="btn sm" target="_blank" rel="noopener" href="' + esc(location.pathname + '?tarjous_liite=' + p.id + '&i=' + i) + '" title="' + esc(at.name) + '">' + (at.kind === 'kuva' ? 'Kuva' : 'Esite') + ((o.attachments || []).length > 1 ? ' ' + (i + 1) : '') + '</a>'; }).join('') + (o.file ? '<a class="btn sm" target="_blank" rel="noopener" href="' + esc(location.pathname + '?tarjous_pdf=' + p.id) + '">Avaa PDF</a>' : '') + (!a ? '<button type="button" class="btn sm" data-offer="' + p.id + '">Lähetä päivitetty tarjous</button>' : '') : '' },
       { t: 'Hyväksyntä', done: !!a || p.stage >= 3,
-        sub: a ? 'Hyväksytty ' + fdate(a.at) + ' · ' + (a.how === 'portaali' ? 'asiakas itse tarjoussivulla' : 'asiakkaan puolesta (' + a.how_label + ', ' + a.by_name + ')') + (a.value ? ' · ' + eur(a.value) : '') : (p.stage >= 3 ? 'Ohitettu: hyväksyntää ei ole kirjattu.' : 'Asiakas hyväksyy tarjouksen itse linkistä, tai kirjaat hyväksynnän hänen puolestaan.'),
+        sub: a ? 'Hyväksytty ' + fdate(a.at) + ' · ' + (a.how === 'portaali' ? 'asiakas itse tarjoussivulla' + (a.verify ? ', vahvistettu sähköpostikoodilla (' + a.verify.name + ', ' + a.verify.email + ')' : '') : 'asiakkaan puolesta (' + a.how_label + ', ' + a.by_name + ')') + (a.value ? ' · ' + eur(a.value) : '') : (p.stage >= 3 ? 'Ohitettu: hyväksyntää ei ole kirjattu.' : 'Asiakas hyväksyy tarjouksen itse linkistä, tai kirjaat hyväksynnän hänen puolestaan.'),
         act: '<div data-apprw="' + p.id + '"><button type="button" class="btn sm p" data-approve="' + p.id + '">Hyväksy asiakkaan puolesta</button></div>',
         extra: !a ? '<div data-apprw="' + p.id + '"><button type="button" class="btn sm" data-approve="' + p.id + '">Kirjaa hyväksyntä</button></div>' : '' },
       { t: dayWord, done: !!(iv && iv.confirmed) || (!iv && p.stage >= 5),
         sub: iv ? when(iv) + (iv.installer_id ? ' · ' + uname(iv.installer_id) : '') + (iv.confirmed ? ' · varmistettu: asiakas sai vahvistuksen ja sopimusehdot' : ' · alustava, ei vielä varmistettu') : 'Syötä sovittu päivä. Kun se on varmistunut, kuittaa se: asiakas saa vahvistuksen ja sopimusehdot.',
         act: iv ? '<button type="button" class="btn sm p" data-flow="confirm" data-visit="' + iv.id + '" data-terms="1">Kuittaa varmistuneeksi</button><button type="button" class="btn sm" data-flow="edit" data-visit="' + iv.id + '">Muuta päivää</button>'
           : '<button type="button" class="btn sm p" data-flow="book" data-type="' + instType + '">Syötä ' + dayWord.toLowerCase() + '</button>' },
-      { t: 'Valmis', done: p.stage >= 6, sub: p.stage >= 6 ? 'Työ on valmis. Lasku lähetetään erikseen.' : 'Kun työ on tehty: asentaja kuittaa luovutuksen puhelimella, tai merkitse valmiiksi tästä.',
-        act: '<button type="button" class="btn sm p" data-flow="done">Merkitse valmiiksi</button>' }
+      { t: 'Valmis', done: p.stage >= 6, sub: p.stage >= 6 ? 'Työ on valmis. Lasku lähetetään erikseen.' + (S.review ? (reviewAsked(c) ? ' Arvostelupyyntö on lähetetty.' : ' Arvostelupyyntö lähtee asiakkaalle automaattisesti muutaman päivän kuluttua.') : '') : 'Kun työ on tehty: asentaja kuittaa luovutuksen puhelimella, tai merkitse valmiiksi tästä.',
+        act: '<button type="button" class="btn sm p" data-flow="done">Merkitse valmiiksi</button>',
+        extra: S.review && c.email ? '<button type="button" class="btn sm" data-flow="review">' + (reviewAsked(c, p) ? 'Lähetä arvostelupyyntö uudelleen' : 'Lähetä arvostelupyyntö nyt') + '</button>' : '' }
     ];
     var cur = -1;
     steps.forEach(function (s, i) { if (cur < 0 && !s.done) cur = i; });
@@ -283,6 +330,7 @@
         (state === 'done' && s.extra ? '<div class="actions">' + s.extra + '</div>' : '') + '</div></li>';
     }).join('') + '</ol>';
   }
+  function reviewAsked(c, p) { return (c.events || []).some(function (e) { return e.type === 'review'; }); }
   function bindFlow(c) {
     var VV = window.NAPV.visits;
     // Tulevan vaiheen voi avata ja tehdä heti: aiemmat vaiheet jäävät ohitetuiksi.
@@ -307,6 +355,12 @@
             }).then(function () { loadCard(c.id); }).catch(function (err) { b.disabled = false; fail(err); });
             return;
           }
+          if (what === 'review') {
+            if (!confirm(reviewAsked(c) ? 'Asiakas on jo saanut arvostelupyynnön. Lähetetäänkö se uudelleen?' : 'Lähetetäänkö asiakkaalle pyyntö arvostella meidät Googlessa?')) return;
+            b.disabled = true;
+            api('projects/' + pid + '/review', { method: 'POST' }).then(function () { toast('Arvostelupyyntö lähetetty: ' + c.email); loadCard(c.id); }).catch(function (err) { b.disabled = false; fail(err); });
+            return;
+          }
           var stage = what === 'mitat' ? 1 : what === 'done' ? 6 : null;
           if (stage === null) return;
           if (what === 'done' && !confirm('Merkitäänkö kohde valmiiksi?')) return;
@@ -318,6 +372,26 @@
           }).then(function () { loadCard(c.id); }).catch(function (err) { b.disabled = false; fail(err); });
         });
       });
+    });
+  }
+  /* ---------- Asiakas ei ostanut ---------- */
+  function openLost(c, pid) {
+    var w = document.querySelector('[data-lostw="' + pid + '"]'); if (!w) return;
+    var R = S.lostReasons || {};
+    w.innerHTML = '<form class="apprf"><h3>Asiakas ei ostanut</h3><p class="small muted" style="margin:0 0 10px">Kohde poistuu myyntiputkesta ja tehtävälistoilta, sen avoimet tehtävät suljetaan ja tarjousmuistutukset loppuvat. Asiakkaalle ei lähde viestiä. Merkinnän voi perua.</p>' +
+      '<div class="fields"><label class="fld">Syy *<select name="reason" required><option value="">Valitse</option>' + Object.keys(R).map(function (k) { return '<option value="' + k + '">' + esc(R[k]) + '</option>'; }).join('') + '</select></label>' +
+      '<label class="fld wide">Lisätiedot<textarea name="note" rows="2" placeholder="esim. kilpailijan hinta tai milloin kannattaa palata asiaan"></textarea></label></div>' +
+      '<div class="actions"><button class="btn danger">Merkitse: asiakas ei ostanut</button><button type="button" class="btn" data-cancel>Peruuta</button></div></form>';
+    var f = w.querySelector('form');
+    f.reason.focus();
+    w.querySelector('[data-cancel]').addEventListener('click', function () { w.innerHTML = ''; });
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var btn = f.querySelector('.btn.danger'); btn.disabled = true;
+      api('projects/' + pid + '/lost', { method: 'POST', body: { reason: f.reason.value, note: f.note.value } }).then(function () {
+        return Promise.all([window.NAPV.reloadBoard(), loadCustomers()]);
+      }).then(function () { S.day = null; toast('Merkitty: asiakas ei ostanut'); viewCustomers(c.id); })
+        .catch(function (err) { btn.disabled = false; fail(err); });
     });
   }
   function addDays(n) { var d = new Date(S.today + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
@@ -447,6 +521,14 @@
     bindFlow(c);
     box.querySelectorAll('[data-offer]').forEach(function (b) { b.addEventListener('click', function () { openOffer(c, +b.getAttribute('data-offer')); }); });
     if (S.openOffer) { var of = S.openOffer; S.openOffer = null; openOffer(c, of); var ow = document.querySelector('[data-offw="' + of + '"]'); if (ow) ow.scrollIntoView({ block: 'center' }); }
+    box.querySelectorAll('[data-lost]').forEach(function (b) { b.addEventListener('click', function () { openLost(c, +b.getAttribute('data-lost')); }); });
+    box.querySelectorAll('[data-unlost]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        b.disabled = true;
+        api('projects/' + b.getAttribute('data-unlost') + '/lost', { method: 'POST', body: { undo: true } }).then(function () { return Promise.all([window.NAPV.reloadBoard(), loadCustomers()]); })
+          .then(function () { S.day = null; toast('Kohde palautettu myyntiin'); viewCustomers(c.id); }).catch(function (err) { b.disabled = false; fail(err); });
+      });
+    });
     box.querySelectorAll('[data-approve]').forEach(function (b) { b.addEventListener('click', function () { openApprove(c, +b.getAttribute('data-approve')); }); });
     if (S.openApprove) { var oa = S.openApprove; S.openApprove = null; openApprove(c, oa); var w = document.querySelector('[data-apprw="' + oa + '"]'); if (w) w.scrollIntoView({ block: 'center' }); }
     var ow = document.getElementById('owner');
@@ -792,6 +874,56 @@
     });
   }
 
+  /* ---------- Henkilöt (vain osakkaat): lisää, vaihda rooli, poista pääsy ---------- */
+  var ROLES = [['osakas', 'Osakas', 'näkee ja muokkaa kaikkea, hallitsee henkilöitä'], ['myyja', 'Myyjä', 'omat asiakkaat ja kohteet sekä Saapuneet, voi olla vastuumyyjä'], ['asentaja', 'Asentaja', 'vain kohteet, joissa hän on asentajana tai vastuumyyjänä']];
+  function refreshUsers() { return api('bootstrap').then(function (b) { S.users = b.users; }); }
+  function viewStaff() {
+    main.innerHTML = head('Henkilöt', 'CRM:n käyttäjät ja roolit. Uusi henkilö saa sähköpostiin linkin, josta hän asettaa oman salasanansa.') + '<div class="card" id="staffbox"><p class="muted">Ladataan…</p></div>';
+    api('staff').then(function (list) {
+      var box = document.getElementById('staffbox'); if (!box) return;
+      box.innerHTML = '<h2>Henkilöt <span class="r muted">' + list.length + '</span></h2>' + list.map(function (u) {
+        var locked = u.me || u.admin;
+        return '<div class="staffrow" data-staff="' + u.id + '"><div><b>' + esc(u.name) + '</b>' + (u.me ? ' <span class="pill">Sinä</span>' : '') + (u.admin ? ' <span class="pill gold">Ylläpitäjä</span>' : '') +
+          '<div class="small muted">' + esc(u.email) + ' · tunnus ' + esc(u.login) + '</div></div>' +
+          '<select data-role aria-label="Rooli: ' + esc(u.name) + '"' + (locked ? ' disabled' : '') + '>' + ROLES.map(function (r) { return '<option value="' + r[0] + '"' + (r[0] === u.role ? ' selected' : '') + '>' + r[1] + '</option>'; }).join('') + '</select>' +
+          '<div class="actions" style="margin:0"><button type="button" class="btn sm" data-resend>Lähetä salasanalinkki</button>' + (locked ? '' : '<button type="button" class="btn sm danger" data-remove>Poista pääsy</button>') + '</div></div>';
+      }).join('') +
+        '<p class="small muted" style="margin:12px 0 0">' + ROLES.map(function (r) { return '<b>' + r[1] + ':</b> ' + r[2]; }).join(' · ') + '. Omaa rooliasi et voi muuttaa, ja ylläpitäjien oikeudet muutetaan WordPressissä.</p>' +
+        '<form class="sect" id="staffnew"><h3>Lisää henkilö</h3><div class="fields">' +
+        '<label class="fld">Nimi *<input name="name" required autocomplete="off" placeholder="Etunimi Sukunimi"></label>' +
+        '<label class="fld">Sähköposti *<input name="email" type="email" required autocomplete="off" placeholder="etunimi@ikkunakauppias.fi"></label>' +
+        '<label class="fld">Rooli<select name="role">' + ROLES.map(function (r) { return '<option value="' + r[0] + '"' + (r[0] === 'myyja' ? ' selected' : '') + '>' + r[1] + '</option>'; }).join('') + '</select></label></div>' +
+        '<div class="actions"><button class="btn p">Lisää henkilö ja lähetä kutsu</button></div></form>';
+      box.querySelectorAll('[data-staff]').forEach(function (row) {
+        var id = +row.getAttribute('data-staff'), u = list.filter(function (x) { return x.id === id; })[0];
+        var sel = row.querySelector('[data-role]');
+        sel.addEventListener('change', function () {
+          var label = ROLES.filter(function (r) { return r[0] === sel.value; })[0][1];
+          if (!confirm('Vaihdetaanko rooli: ' + u.name + ' → ' + label + '?')) { sel.value = u.role; return; }
+          api('staff/' + id, { method: 'POST', body: { role: sel.value } }).then(function () { toast('Rooli vaihdettu: ' + u.name + ' on nyt ' + label.toLowerCase()); return refreshUsers(); }).then(viewStaff)
+            .catch(function (err) { sel.value = u.role; fail(err); });
+        });
+        row.querySelector('[data-resend]').addEventListener('click', function (e) {
+          e.target.disabled = true;
+          api('staff/' + id, { method: 'POST', body: { resend: true } }).then(function () { toast('Salasanalinkki lähetetty: ' + u.email); e.target.disabled = false; }).catch(function (err) { e.target.disabled = false; fail(err); });
+        });
+        var rm = row.querySelector('[data-remove]');
+        if (rm) rm.addEventListener('click', function () {
+          if (!confirm('Poistetaanko pääsy CRM:ään: ' + u.name + '? Hänet kirjataan ulos heti. Asiakkaat ja kohteet säilyvät, ja pääsyn voi palauttaa lisäämällä hänet uudelleen.')) return;
+          api('staff/' + id, { method: 'POST', body: { remove: true } }).then(function () { toast('Pääsy poistettu: ' + u.name); return refreshUsers(); }).then(viewStaff).catch(fail);
+        });
+      });
+      document.getElementById('staffnew').addEventListener('submit', function (e) {
+        e.preventDefault(); var f = e.target, btn = f.querySelector('.btn.p');
+        btn.disabled = true;
+        api('staff', { method: 'POST', body: { name: f.name.value.trim(), email: f.email.value.trim(), role: f.role.value } }).then(function (r) {
+          toast(r.mailed ? 'Lisätty: ' + r.user.name + '. Kutsu lähetetty osoitteeseen ' + r.user.email : 'Lisätty: ' + r.user.name + '. Kutsun lähetys epäonnistui: paina Lähetä salasanalinkki.', !r.mailed);
+          return refreshUsers();
+        }).then(viewStaff).catch(function (err) { btn.disabled = false; fail(err); });
+      });
+    }).catch(function (e) { var b = document.getElementById('staffbox'); if (b) b.innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; });
+  }
+
   function render() {
     var r = route();
     drawNav(r.v);
@@ -802,6 +934,7 @@
     if (r.v === 'uusi') return viewNew(r.id);
     if (r.v === 'kalenteri' && window.NAPV.visits) return r.visit ? window.NAPV.visits.viewVisit(r.visit) : window.NAPV.visits.viewCalendar(r.week);
     if (r.v === 'saapuneet' && canInbox()) return viewInbox(r.id);
+    if (r.v === 'henkilot' && canStaff()) return viewStaff();
     return viewDay();
   }
   window.addEventListener('hashchange', function () { if (!S.me) return; render(); window.scrollTo(0, 0); });
@@ -811,7 +944,7 @@
     reloadBoard: function () { return Promise.all([api('board'), api('tasks')]).then(function (r) { S.board = r[0]; S.tasks = r[1]; drawNav(route().v); }); } };
 
   api('bootstrap').then(function (b) {
-    S.me = b.me; S.users = b.users; S.stages = b.stages; S.today = b.today; S.offerDays = b.offer_days || 30; S.deliveries = b.deliveries || {}; S.measureTerms = b.measure_terms || ''; S.calcTemplate = b.calc_template || null;
+    S.me = b.me; S.users = b.users; S.stages = b.stages; S.today = b.today; S.offerDays = b.offer_days || 30; S.deliveries = b.deliveries || {}; S.measureTerms = b.measure_terms || ''; S.calcTemplate = b.calc_template || null; S.review = !!b.review; S.lostReasons = b.lost_reasons || {};
     return Promise.all([api('board'), api('tasks'), api('customers')]);
   }).then(function (r) {
     S.board = r[0]; S.tasks = r[1]; S.customers = r[2];

@@ -26,12 +26,21 @@ $steps    = 'asennus' === $delivery
 	? array( 'Tilaamme tuotteet Skaalan tehtaalta.', 'Sovimme kanssasi asennuspäivän. Kun päivä on varmistunut, saat vahvistuksen ja sopimusehdot sähköpostilla.', 'Asennamme ja käymme työn läpi kanssasi.' )
 	: array( 'Tilaamme tuotteet Skaalan tehtaalta.', 'Sovimme kanssasi toimituspäivän. Kun päivä on varmistunut, saat vahvistuksen ja sopimusehdot sähköpostilla.', 'Toimitamme tuotteet.' );
 $tila     = sanitize_key( $_GET['tila'] ?? '' ); // phpcs:ignore
+$need_code = $open && nap_accept_code_required( $c );
+$pending  = $need_code ? nap_accept_code_pending( $p ) : null;
+$masked   = nap_mask_email( $c['email'] );
 $notes    = array(
 	'kysytty' => array( 'ok', 'Kiitos kysymyksestä! Vastaamme mahdollisimman pian, yleensä saman tai seuraavan arkipäivän aikana.' ),
 	'ehdot'   => array( 'warn', 'Vahvista, että olet lukenut tarjouksen ja sen ehdot.' ),
 	'tyhja'   => array( 'warn', 'Kirjoita kysymyksesi ennen lähettämistä.' ),
 	'suljettu' => array( 'warn', 'Tähän tarjoukseen on jo vastattu tai sen voimassaolo on päättynyt.' ),
 	'virhe'   => array( 'warn', 'Toiminto ei onnistunut. Päivitä sivu ja yritä uudelleen, tai soita meille.' ),
+	'koodi'      => array( 'ok', 'Lähetimme 6-numeroisen vahvistuskoodin osoitteeseen ' . $masked . '. Syötä se alle.' ),
+	'koodivirhe' => array( 'warn', 'Koodi ei täsmää. Tarkista koodi sähköpostistasi ja yritä uudelleen.' ),
+	'koodivanha' => array( 'warn', 'Koodi on vanhentunut tai sitä on yritetty liian monta kertaa. Pyydä uusi koodi.' ),
+	'koodiraja'  => array( 'warn', 'Koodeja on pyydetty liian monta kertaa. Odota hetki tai soita meille: myynti 045 7832 5070.' ),
+	'koodiposti' => array( 'warn', 'Koodin lähetys ei onnistunut. Yritä hetken kuluttua uudelleen tai soita meille: myynti 045 7832 5070.' ),
+	'nimi'       => array( 'warn', 'Kirjoita koko nimesi ennen koodin pyytämistä.' ),
 );
 $hidden   = '<input type="hidden" name="project_id" value="' . (int) $p['id'] . '"><input type="hidden" name="nap_n" value="' . esc_attr( $n ) . '">';
 ?><!doctype html>
@@ -95,6 +104,9 @@ details.terms summary{cursor:pointer;font-weight:700}details.terms p{margin:8px 
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.row2 .btn{font-size:15.5px;padding:13px 8px;white-space:nowrap}
 details.ask summary{list-style:none}details.ask summary::-webkit-details-marker{display:none}
 textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px;font:inherit;font-size:16px;background:var(--surface);color:var(--ink);margin:12px 0 10px;resize:vertical}
+input.txt,input.code{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px;font:inherit;font-size:16px;background:var(--surface);color:var(--ink);margin:6px 0 14px}
+input.code{font-size:28px;font-weight:800;letter-spacing:.35em;text-align:center;font-variant-numeric:tabular-nums;margin-bottom:0}
+.row2 form{margin:0}
 .foot{text-align:center;color:var(--muted);font-size:13px;margin-top:22px}
 .decline{text-align:center;margin-top:4px}.decline summary{cursor:pointer;color:var(--muted);font-size:14px;text-decoration:underline}
 :focus-visible{outline:3px solid var(--pine);outline-offset:2px}
@@ -120,6 +132,7 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12
     <div class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
     <h2 id="ok-h">Kiitos, tarjous on hyväksytty</h2>
     <p class="muted small" style="margin:4px 0 0">Hyväksytty <?php echo esc_html( $fmt( $ap['at'] ) ); ?> · <?php echo esc_html( $ap['pay_label'] ); ?><?php echo empty( $ap['price_in_pdf'] ) && $ap['value'] > 0 ? ' · ' . esc_html( $eur( $ap['value'] ) ) : ''; ?></p>
+    <?php if ( ! empty( $ap['verify'] ) ) : ?><p class="muted small" style="margin:4px 0 0">Hyväksyjä <?php echo esc_html( $ap['verify']['name'] ); ?> · vahvistettu sähköpostikoodilla</p><?php endif; ?>
     <p class="small" style="margin:12px 0 0">Lähetimme vahvistuksen sähköpostiisi. Seuraavaksi:</p>
     <ol class="steps"><?php foreach ( $steps as $s ) : ?><li><span><?php echo esc_html( $s ); ?></span></li><?php endforeach; ?></ol>
   </section>
@@ -130,6 +143,7 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12
       <h2 id="t-h"><?php echo esc_html( $p['title'] ); ?></h2>
       <?php if ( $ap ) : ?><span class="chip good"><i></i>Hyväksytty</span>
       <?php elseif ( 'declined' === $offer['status'] ) : ?><span class="chip off">Ei ajankohtainen</span>
+      <?php elseif ( 'lost' === $offer['status'] ) : ?><span class="chip off">Tarjous on suljettu</span>
       <?php elseif ( $expired ) : ?><span class="chip off">Voimassaolo päättynyt</span>
       <?php elseif ( null !== $days ) : ?><span class="chip"><i></i><?php echo 0 === $days ? 'Voimassa tänään' : ( 1 === $days ? 'Voimassa vielä huomenna' : 'Voimassa vielä ' . (int) $days . ' päivää' ); ?></span><?php endif; ?>
     </div>
@@ -177,6 +191,36 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12
   <?php if ( $open ) : ?>
   <section class="card" aria-labelledby="h-h" id="hyvaksy">
     <h2 id="h-h">Hyväksy tarjous</h2>
+    <?php if ( $pending ) : // vaihe 2: koodi on lähetetty, asiakas syöttää sen ?>
+    <form method="post" action="<?php echo esc_url( $base ); ?>#hyvaksy">
+      <input type="hidden" name="nap_action" value="offer_accept"><?php echo $hidden; // phpcs:ignore ?>
+      <p class="step">Vaihe 2/2 · Vahvistuskoodi</p>
+      <p class="small" style="margin:0">Lähetimme 6-numeroisen koodin osoitteeseen <b><?php echo esc_html( $masked ); ?></b>. Koodi on voimassa <?php echo (int) NAP_CODE_MINUTES; ?> minuuttia. Hyväksyjä: <b><?php echo esc_html( $pending['name'] ); ?></b>.</p>
+      <label for="code" class="small" style="font-weight:700;display:block;margin-top:14px">Vahvistuskoodi</label>
+      <input class="code" id="code" name="code" type="text" inputmode="numeric" pattern="[0-9 ]{6,7}" maxlength="7" autocomplete="one-time-code" required autofocus placeholder="000000">
+      <button class="btn" type="submit" style="margin-top:14px">Vahvista ja hyväksy tarjous</button>
+      <p class="muted small" style="text-align:center;margin:10px 0 0">Eikö koodia näy? Katso myös roskapostikansio.</p>
+    </form>
+    <div class="row2">
+      <form method="post" action="<?php echo esc_url( $base ); ?>#hyvaksy"><input type="hidden" name="nap_action" value="offer_code"><?php echo $hidden; // phpcs:ignore ?><input type="hidden" name="terms" value="1"><input type="hidden" name="signer" value="<?php echo esc_attr( $pending['name'] ); ?>"><button class="btn o" type="submit">Lähetä uusi koodi</button></form>
+      <form method="post" action="<?php echo esc_url( $base ); ?>#hyvaksy"><input type="hidden" name="nap_action" value="offer_code_cancel"><?php echo $hidden; // phpcs:ignore ?><button class="btn o" type="submit">Peruuta</button></form>
+    </div>
+    <?php elseif ( $need_code ) : // vaihe 1: nimi ja ehdot, koodi lähtee sähköpostiin ?>
+    <p class="muted small" style="margin:0">Vahvistat hyväksynnän sähköpostiisi tulevalla koodilla.</p>
+    <form method="post" action="<?php echo esc_url( $base ); ?>#hyvaksy">
+      <input type="hidden" name="nap_action" value="offer_code"><?php echo $hidden; // phpcs:ignore ?>
+      <p class="step">Vaihe 1/2 · Hyväksyjän tiedot</p>
+      <?php if ( $cterms || $mterms ) : ?>
+      <details class="terms"><summary>Lue tarjouksen ehdot</summary><?php if ( $mterms ) : ?><p><?php echo esc_html( $mterms ); ?></p><?php endif; ?><?php if ( $cterms ) : ?><p><?php echo esc_html( $cterms ); ?></p><?php endif; ?></details>
+      <?php endif; ?>
+      <label for="signer" class="small" style="font-weight:700;display:block">Hyväksyjän nimi</label>
+      <input class="txt" id="signer" name="signer" type="text" required minlength="3" maxlength="120" autocomplete="name" value="<?php echo esc_attr( $c['name'] ); ?>">
+      <label class="chk"><input type="checkbox" name="terms" value="1" required><span>Olen lukenut tarjouksen ja sen ehdot<?php echo $mterms ? ', ja vastaan itse ilmoittamieni mittojen oikeellisuudesta' : ''; ?>.</span></label>
+      <button class="btn" type="submit" style="margin-top:18px">Lähetä vahvistuskoodi sähköpostiini</button>
+      <p class="muted small" style="text-align:center;margin:10px 0 0">Koodi lähetetään osoitteeseen <?php echo esc_html( $masked ); ?>. Tarjous hyväksytään vasta, kun syötät koodin.</p>
+      <?php if ( $op_url ) : ?><p class="muted small" style="text-align:center;margin:8px 0 0">Haluatko maksaa erissä? <?php echo $op_month ? 'Esim. noin ' . esc_html( number_format( $op_month, 0, ',', ' ' ) ) . ' €/kk OP-rahoituksella. ' : ''; ?><a href="<?php echo esc_url( $op_url ); ?>" target="_blank" rel="noopener">Rahoituslaskuri</a></p><?php endif; ?>
+    </form>
+    <?php else : ?>
     <p class="muted small" style="margin:0">Yksi vahvistus, ja tilaus lähtee eteenpäin.</p>
     <form method="post" action="<?php echo esc_url( $base ); ?>">
       <input type="hidden" name="nap_action" value="offer_accept"><?php echo $hidden; // phpcs:ignore ?>
@@ -188,6 +232,7 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12
       <p class="muted small" style="text-align:center;margin:10px 0 0">Saat vahvistuksen sähköpostiisi.</p>
       <?php if ( $op_url ) : ?><p class="muted small" style="text-align:center;margin:8px 0 0">Haluatko maksaa erissä? <?php echo $op_month ? 'Esim. noin ' . esc_html( number_format( $op_month, 0, ',', ' ' ) ) . ' €/kk OP-rahoituksella. ' : ''; ?><a href="<?php echo esc_url( $op_url ); ?>" target="_blank" rel="noopener">Rahoituslaskuri</a></p><?php endif; ?>
     </form>
+    <?php endif; ?>
   </section>
 
   <section class="card" aria-labelledby="n-h">
@@ -229,6 +274,8 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12
       <button class="btn o" type="submit">Lähetä</button>
     </form>
   </details>
+  <?php elseif ( 'lost' === $offer['status'] ) : ?>
+  <div class="note warn">Tämä tarjous on suljettu. Jos asia on yhä ajankohtainen, soita tai lähetä viesti, niin teemme uuden tarjouksen.</div>
   <?php elseif ( $expired ) : ?>
   <div class="note warn">Tarjouksen voimassaolo päättyi <?php echo esc_html( $fmt( $offer['valid_until'] ) ); ?>. Soita tai lähetä viesti, niin päivitämme tarjouksen.</div>
   <?php endif; ?>

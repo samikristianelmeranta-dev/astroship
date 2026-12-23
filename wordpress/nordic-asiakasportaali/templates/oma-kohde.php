@@ -100,6 +100,7 @@ a.btn{text-align:center;text-decoration:none}textarea{font-family:inherit;margin
     <p class="small muted" style="margin:-6px 0 8px"><?php echo esc_html( $p['title'] ); ?><?php echo $is_pdf ? '' : ' · ' . esc_html( nap_eur( $offer['sum'] ) ); ?></p>
     <?php if ( $ap ) : ?><div class="ok" style="margin:0">✓ Hyväksytty <?php echo esc_html( nap_fi_date( $ap['at'] ) ); ?> · <?php echo esc_html( $ap['pay_label'] ); ?></div>
     <?php elseif ( 'declined' === $offer['status'] ) : ?><div class="warn" style="margin:0">Kerroit, ettei tarjous ole ajankohtainen.</div>
+    <?php elseif ( 'lost' === $offer['status'] ) : ?><div class="warn" style="margin:0">Tarjous on suljettu.</div>
     <?php elseif ( nap_offer_expired( $offer ) ) : ?><div class="warn" style="margin:0">Voimassaolo päättyi <?php echo esc_html( nap_fi_date( $offer['valid_until'] ) ); ?>.</div>
     <?php else : ?><p class="small" style="margin:0">Voimassa <?php echo esc_html( nap_fi_date( $offer['valid_until'] ) ); ?> asti.</p><?php endif; ?>
     <a class="btn" href="<?php echo esc_url( add_query_arg( 'nayta', (int) $p['id'], home_url( '/oma-kohde/' ) ) ); ?>"><?php echo $open ? 'Avaa ja hyväksy tarjous' : 'Avaa tarjous'; ?></a>

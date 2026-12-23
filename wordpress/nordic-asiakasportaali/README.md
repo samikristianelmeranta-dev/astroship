@@ -17,6 +17,16 @@ Asiakaskortilla jokainen kohde näkyy vaiheina, ja vain seuraava toimenpide on a
 Asiakas saa sähköpostia vain näissä kohdissa. Vaiheviestit ("Kohteesi eteni") ovat oletuksena pois päältä.
 Sopimusehdot kirjoitetaan kohtaan Asetukset → Asiakasportaali → Sopimusehdot (teksti tai linkki PDF:ään).
 
+## Uutta 0.17.0
+
+- **Oma päivä -tehtävälista**: uudet yhteydenotot (kauanko odottanut), tekemättömät tarjoukset, vastausta odottavat ja vanhenevat tarjoukset, sopimatta olevat asennuspäivät, varmistamattomat käynnit ja 7 päivän asennukset. Osakas voi vaihtaa Omat / Kaikki.
+- **Tarjousten seuranta myyjälle**: sähköposti vastuumyyjälle, kun asiakas ei ole vastannut 5 päivään, kun tarjous vanhenee 2 päivän sisällä ja kun se on vanhentunut (tällöin myös tehtävä). Asiakkaan muistutukset toimivat kuten ennen.
+- **Asiakas ei ostanut**: painike asiakaskortin kohteessa. Syy ja lisätiedot tallentuvat historiaan, kohde poistuu myyntiputkesta ja tehtävälistoilta, avoimet tehtävät suljetaan, tarjous sulkeutuu asiakkaalta ja muistutukset loppuvat. Asiakkaalle ei lähde viestiä. Merkinnän voi perua, ja uusi tarjous tai hyväksyntä palauttaa kohteen myyntiin.
+- **Hyväksynnän vahvistus sähköpostikoodilla**: asiakas kirjoittaa nimensä, hyväksyy ehdot ja saa sähköpostiin 6-numeroisen kertakoodin (voimassa 15 min, 5 yritystä). Todisteeksi tallentuu nimi, sähköposti, aika, IP-osoite, selain, tarjouksen versio ja PDF:n SHA-256-tiiviste. Ei ole vahva sähköinen tunnistautuminen. Pois päältä asetuksista; ilman sähköpostia hyväksyntä toimii kuten ennen.
+- **Arvostelupyyntö**: asiakas saa Google-arvostelupyynnön 3 päivää valmistumisen jälkeen (kerran per asiakas, ei jos luovutuksen huomautukset ovat auki, ei yli 30 päivää vanhoille kohteille). Linkki ja viive asetuksissa; pyynnön voi lähettää myös käsin Valmis-vaiheesta.
+- **Kalenteri puhelimeen**: Kalenteri → Puhelimen kalenteriin antaa henkilökohtaisen iCal-osoitteen (omat käynnit tai kaikki). Osoite toimii ilman kirjautumista, joten sen voi vaihtaa.
+- **Henkilöt**: osakas lisää henkilön, vaihtaa roolin ja poistaa pääsyn CRM:ssä. Uusi henkilö saa linkin oman salasanan asettamiseen.
+
 ## Roskapostisuojaus
 - Lomakkeelta tulleelle osoitteelle lähtee kiitosviesti enintään kerran vuorokaudessa, samasta IP:stä enintään 5 tunnissa ja
   kaikkiaan enintään 40 päivässä. Jos viestissä on linkkejä, kiitosviestiä ei lähetetä. Tarjouspyyntö tallentuu silti CRM:ään,

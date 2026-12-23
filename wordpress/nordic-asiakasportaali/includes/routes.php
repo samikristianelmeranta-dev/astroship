@@ -3,6 +3,7 @@
  * Osoitteet:
  *  /crm/          Nordicin henkilökunnan sovellus (vaatii kirjautumisen ja roolin)
  *  /crm/manifest.webmanifest ja /crm/sw.js  kotinäytölle asennus ja Androidin Jaa-valikko
+ *  /crm/kalenteri.ics  käynnit puhelimen kalenteriin (käyttäjän oma avain osoitteessa)
  *  /oma-kohde/    asiakkaan portaali (kirjautuminen sähköpostilinkillä)
  *  /tarjous/AVAIN/ tarjous suoraan linkistä ilman kirjautumista (linkkiin voi palata)
  *  /s/KOODI/      suosittelulinkki: tallentaa suosittelijan ja ohjaa etusivulle
@@ -15,6 +16,7 @@ function nap_add_rewrites() {
 	add_rewrite_rule( '^crm/?$', 'index.php?nap_route=crm', 'top' );
 	add_rewrite_rule( '^crm/manifest\\.webmanifest$', 'index.php?nap_route=manifest', 'top' );
 	add_rewrite_rule( '^crm/sw\\.js$', 'index.php?nap_route=sw', 'top' );
+	add_rewrite_rule( '^crm/kalenteri\\.ics$', 'index.php?nap_route=ics', 'top' );
 	add_rewrite_rule( '^oma-kohde/?$', 'index.php?nap_route=oma', 'top' );
 	add_rewrite_rule( '^tarjous/([a-f0-9]{64})/?$', 'index.php?nap_route=offer&nap_tok=$matches[1]', 'top' );
 	add_rewrite_rule( '^s/([A-Za-z0-9]{4,12})/?$', 'index.php?nap_route=ref&nap_ref=$matches[1]', 'top' );
@@ -64,6 +66,10 @@ add_action( 'template_redirect', function () {
 			. "self.addEventListener('activate',function(e){e.waitUntil(self.clients.claim());});\n"
 			. "self.addEventListener('fetch',function(){});\n";
 		exit;
+	}
+
+	if ( 'ics' === $route ) {
+		nap_send_ics(); // puhelimen kalenteri: oma avain, ei kirjautumista
 	}
 
 	if ( 'crm' === $route ) {
@@ -128,6 +134,14 @@ function nap_handle_customer_route() {
 		wp_safe_redirect( add_query_arg( 'virhe', 'linkki', home_url( '/oma-kohde/' ) ) );
 		exit;
 	}
+	// Tarjoussivu Oma kohde -sivun kautta: käsittelee myös omat lomakkeensa (hyväksyntä, koodi, kysymys).
+	if ( isset( $_GET['nayta'] ) ) { // phpcs:ignore
+		$c = nap_current_customer();
+		$p = $c ? nap_get_project( absint( $_GET['nayta'] ) ) : null; // phpcs:ignore
+		if ( $p && (int) $p['customer_id'] === (int) $c['id'] && nap_get_offer( $p ) ) {
+			nap_offer_page( $c, $p, add_query_arg( 'nayta', (int) $p['id'], home_url( '/oma-kohde/' ) ) );
+		}
+	}
 	if ( 'POST' === $_SERVER['REQUEST_METHOD'] ) { // phpcs:ignore
 		$action = sanitize_key( $_POST['nap_action'] ?? '' ); // phpcs:ignore
 		if ( 'link' === $action && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ?? '' ) ), 'nap_link' ) ) {
@@ -137,7 +151,7 @@ function nap_handle_customer_route() {
 			wp_safe_redirect( add_query_arg( 'lahetetty', '1', home_url( '/oma-kohde/' ) ) );
 			exit;
 		}
-		if ( in_array( $action, array( 'offer_accept', 'offer_question', 'offer_decline' ), true ) ) {
+		if ( in_array( $action, array( 'offer_accept', 'offer_code', 'offer_code_cancel', 'offer_question', 'offer_decline' ), true ) ) {
 			$c = nap_current_customer();
 			if ( ! $c ) {
 				wp_safe_redirect( home_url( '/oma-kohde/' ) );
@@ -151,13 +165,6 @@ function nap_handle_customer_route() {
 			nap_logout_customer();
 			wp_safe_redirect( home_url( '/oma-kohde/' ) );
 			exit;
-		}
-	}
-	if ( isset( $_GET['nayta'] ) ) { // phpcs:ignore
-		$c = nap_current_customer();
-		$p = $c ? nap_get_project( absint( $_GET['nayta'] ) ) : null; // phpcs:ignore
-		if ( $p && (int) $p['customer_id'] === (int) $c['id'] && nap_get_offer( $p ) ) {
-			nap_offer_page( $c, $p, add_query_arg( 'nayta', (int) $p['id'], home_url( '/oma-kohde/' ) ) );
 		}
 	}
 	if ( isset( $_GET['tarjous_pdf'] ) ) { // phpcs:ignore
@@ -217,7 +224,7 @@ function nap_offer_page( $c, $p, $base ) {
 	}
 	if ( 'POST' === $_SERVER['REQUEST_METHOD'] ) { // phpcs:ignore
 		$action = sanitize_key( $_POST['nap_action'] ?? '' ); // phpcs:ignore
-		$msg    = in_array( $action, array( 'offer_accept', 'offer_question', 'offer_decline' ), true ) ? nap_customer_offer_action( $c, $action ) : 'virhe';
+		$msg    = in_array( $action, array( 'offer_accept', 'offer_code', 'offer_code_cancel', 'offer_question', 'offer_decline' ), true ) ? nap_customer_offer_action( $c, $action ) : 'virhe';
 		wp_safe_redirect( add_query_arg( 'tila', $msg, $base ) );
 		exit;
 	}

@@ -63,6 +63,7 @@ function nap_project_out( $p, $customer = null ) {
 		'delivery'     => nap_delivery( $p ),
 		'offer'        => nap_get_offer( $p ),
 		'approval'     => ! empty( $p['approval'] ) ? json_decode( $p['approval'], true ) : null,
+		'lost'         => ! empty( $p['lost'] ) ? json_decode( $p['lost'], true ) : null,
 		'updated_at'   => $p['updated_at'],
 	);
 }
@@ -70,11 +71,13 @@ function nap_project_out( $p, $customer = null ) {
 function nap_api_bootstrap() {
 	$me = wp_get_current_user();
 	return array(
-		'me'     => array( 'id' => (int) $me->ID, 'name' => $me->display_name, 'role' => nap_staff_role( $me->ID ), 'inbox' => nap_can_inbox( $me->ID ), 'twofa' => nap_user_has_2fa( $me->ID ) ),
+		'me'     => array( 'id' => (int) $me->ID, 'name' => $me->display_name, 'role' => nap_staff_role( $me->ID ), 'inbox' => nap_can_inbox( $me->ID ), 'twofa' => nap_user_has_2fa( $me->ID ), 'staff' => current_user_can( 'nap_users' ) && current_user_can( 'nap_all' ) ),
+		'review' => ! empty( nap_settings()['review_enabled'] ) && '' !== nap_review_url(),
 		'users'  => nap_staff_users(),
 		'stages' => NAP_STAGES,
 		'offer_days' => (int) nap_settings()['offer_days'],
 		'deliveries' => nap_deliveries(),
+		'lost_reasons' => nap_lost_reasons(),
 		'measure_terms' => (string) nap_settings()['measure_terms'],
 		'calc_template' => nap_calc_template(),
 		'today'  => current_time( 'Y-m-d' ),
@@ -190,7 +193,8 @@ function nap_api_customers( WP_REST_Request $req ) {
 		}
 		$projects = nap_customer_projects( (int) $c['id'] );
 		$stage    = $projects ? max( array_map( function ( $p ) { return (int) $p['stage']; }, $projects ) ) : 0;
-		$out[]    = array( 'id' => (int) $c['id'], 'name' => $c['name'], 'address' => trim( $c['address'] . ', ' . $c['city'], ', ' ), 'phone' => $c['phone'], 'email' => $c['email'], 'source' => $c['source'], 'stage' => $stage );
+		$lost     = $projects && ! array_filter( $projects, function ( $p ) { return empty( $p['lost'] ); } ); // kaikki kohteet: ei ostanut
+		$out[]    = array( 'lost' => $lost, 'id' => (int) $c['id'], 'name' => $c['name'], 'address' => trim( $c['address'] . ', ' . $c['city'], ', ' ), 'phone' => $c['phone'], 'email' => $c['email'], 'source' => $c['source'], 'stage' => $stage );
 	}
 	return $out;
 }
@@ -575,10 +579,14 @@ function nap_record_approval( $p, $args ) {
 		'price_in_pdf' => $in_pdf,
 		'note'      => sanitize_textarea_field( (string) ( $args['note'] ?? '' ) ),
 	);
+	if ( ! empty( $args['verify'] ) && is_array( $args['verify'] ) ) {
+		$approval['verify'] = $args['verify']; // sähköpostikoodilla vahvistettu hyväksyntä: todiste talteen
+	}
 	$old  = (int) $p['stage'];
 	$data = array(
 		'stage'    => max( 3, $old ),
 		'approval' => $approval,
+		'lost'     => null, // hyväksyntä kumoaa merkinnän "asiakas ei ostanut"
 	);
 	if ( $value > 0 ) {
 		$data['value'] = $value;
@@ -597,6 +605,11 @@ function nap_record_approval( $p, $args ) {
 	nap_log( $c['id'], $p['id'], 'approval', 'Tarjous hyväksytty' . ( $in_pdf ? '' : ' (' . $eur . ')' ), true );
 	nap_log( $c['id'], $p['id'], 'approval', ( $staff ? 'Hyväksytty asiakkaan puolesta: asiakas hyväksyi ' . $methods[ $how ] . ', kirjasi ' . $approval['by_name'] : 'Asiakas hyväksyi tarjouksen Oma kohde -sivulla' )
 		. '.' . ( 'auki' !== $payment ? ' Maksutapa: ' . $pays[ $payment ] . '.' : '' ) . ( $approval['note'] ? ' ' . $approval['note'] : '' ) );
+	if ( ! empty( $approval['verify'] ) ) {
+		$vf = $approval['verify'];
+		nap_log( $c['id'], $p['id'], 'approval', 'Hyväksyntä vahvistettu sähköpostikoodilla. Hyväksyjä: ' . $vf['name'] . ', sähköposti: ' . $vf['email'] . ', IP-osoite: ' . ( $vf['ip'] ?: 'ei tiedossa' )
+			. ', tarjouksen versio ' . (int) $vf['offer_version'] . ( $vf['file_sha256'] ? ', PDF:n tiiviste ' . substr( $vf['file_sha256'], 0, 16 ) . '…' : '' ) . '.' );
+	}
 	if ( $old < 3 ) {
 		nap_on_stage_change( $p, $old );
 	}
