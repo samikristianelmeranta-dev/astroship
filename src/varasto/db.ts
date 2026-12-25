@@ -144,7 +144,12 @@ export async function load() {
 
 /** Tallentaa annetut kokoelmat (oletuksena kaikki) */
 export async function save(...keys: Key[]) {
-  const db = await open();
+  let db: IDBDatabase;
+  try {
+    db = await open();
+  } catch {
+    return; // tallennustila ei käytössä (esim. esikatselu): tiedot vain muistissa
+  }
   const tx = db.transaction("kv", "readwrite");
   const st = tx.objectStore("kv");
   for (const k of keys.length ? keys : KEYS) st.put(state[k], k);
