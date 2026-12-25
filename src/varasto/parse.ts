@@ -111,10 +111,23 @@ export interface Guess {
   headerRow: number;
   nameCol: number;
   qtyCol: number;
+  /** Tuoteryhmäsarake, -1 = ei käytössä */
+  groupCol: number;
+}
+
+const GROUP_RE = /ryhmä|ryhma|kategoria|osasto|group|category/i;
+
+/** Arvaa otsikkorivin sekä tuotenimi-, määrä- ja tuoteryhmäsarakkeen */
+export function guess(t: Table, prefName?: string, prefQty?: string): Guess {
+  const g = guessBase(t, prefName, prefQty);
+  const groupCol = t[g.headerRow].findIndex(
+    (c, i) => i !== g.nameCol && i !== g.qtyCol && typeof c === "string" && GROUP_RE.test(c)
+  );
+  return { ...g, groupCol };
 }
 
 /** Arvaa otsikkorivin sekä tuotenimi- ja määräsarakkeen */
-export function guess(t: Table, prefName?: string, prefQty?: string): Guess {
+function guessBase(t: Table, prefName?: string, prefQty?: string): Omit<Guess, "groupCol"> {
   const limit = Math.min(t.length, 40);
   // 1) aiemmin tallennetut sarakeotsikot
   if (prefName && prefQty)
@@ -163,6 +176,7 @@ const TOTAL_RE = /^(yhteensä|summa|total|kaikki yhteensä|yht\.?)(?!\p{L})/iu;
 export interface SaleRow {
   name: string;
   qty: number;
+  group: string;
 }
 
 /** Poimii myyntirivit ja yhdistää samannimiset. Palauttaa myös ohitettujen rivien määrän. */
@@ -180,7 +194,12 @@ export function extract(t: Table, g: Guess): { rows: SaleRow[]; skipped: number 
     const k = name.toLowerCase();
     const e = map.get(k);
     if (e) e.qty += qty;
-    else map.set(k, { name, qty });
+    else
+      map.set(k, {
+        name,
+        qty,
+        group: g.groupCol >= 0 ? String(t[r][g.groupCol] ?? "").trim().replace(/\s+/g, " ") : "",
+      });
   }
   return { rows: [...map.values()], skipped };
 }

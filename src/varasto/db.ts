@@ -14,7 +14,7 @@ export interface Product {
   active: boolean;
 }
 
-/** Kassan myyntiartikkelin kohdistus varastotuotteisiin (resepti) */
+/** Kassan myyntiartikkelin kohdistus varastotuotteisiin */
 export interface Link {
   id: string;
   /** Normalisoitu kassan tuotenimi */
@@ -75,11 +75,10 @@ export interface State {
   settings: Settings;
 }
 
-export const UNITS = ["kpl", "plo", "tlk", "l", "kg", "pkt", "ltk", "annos"];
+export const UNITS = ["kpl", "plo", "tlk", "l", "kg", "pkt", "ltk"];
 export const WASTE_REASONS = [
   "Vanhentunut",
   "Rikkoutunut",
-  "Valmistushävikki",
   "Oma käyttö / henkilökunta",
   "Tarjottu asiakkaalle",
   "Muu",
@@ -97,7 +96,7 @@ const defaults = (): State => ({
       { name: "Viinit", alcohol: true },
       { name: "Väkevät", alcohol: true },
       { name: "Alkoholittomat juomat", alcohol: false },
-      { name: "Ruoka-aineet", alcohol: false },
+      { name: "Tupakkatuotteet", alcohol: false },
       { name: "Makeiset ja naposteltavat", alcohol: false },
       { name: "Jäätelöt", alcohol: false },
       { name: "Muut", alcohol: false },

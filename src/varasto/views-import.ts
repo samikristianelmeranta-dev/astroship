@@ -128,6 +128,7 @@ function stepMap(root: HTMLElement, s: Session) {
           <label>Otsikkorivi<select id="hr">${hdrs}</select></label>
           <label>Tuotteen nimi<select id="nc">${cols(g.nameCol)}</select></label>
           <label>Myyty määrä<select id="qc">${cols(g.qtyCol)}</select></label>
+          <label>Tuoteryhmä (valinnainen)<select id="gc"><option value="-1">– ei käytössä –</option>${cols(g.groupCol)}</select></label>
         </div>
         <label style="max-width:16rem">Myyntipäivä (jakson viimeinen päivä)<input type="date" id="date" value="${s.date}" max="${today()}"></label>
       </div>
@@ -153,6 +154,7 @@ function stepMap(root: HTMLElement, s: Session) {
   upd("headerRow", "#hr");
   upd("nameCol", "#nc");
   upd("qtyCol", "#qc");
+  upd("groupCol", "#gc");
   $(root, "#date").addEventListener("change", (e) => (s.date = (e.target as HTMLInputElement).value || today()));
   $(root, "#back").addEventListener("click", () => ((ses = null), app.render()));
   $(root, "#next").addEventListener("click", () => {
@@ -198,24 +200,34 @@ function stepReview(root: HTMLElement, s: Session) {
     </div>`;
   };
   const n = open().length;
+  const hasGroups = s.rows.some((r) => r.group);
+  const gm = new Map<string, number>();
+  for (const r of open()) gm.set(r.group, (gm.get(r.group) ?? 0) + 1);
+  const groups = [...gm].sort((a, b) => a[0].localeCompare(b[0], "fi"));
   const nNew = [...s.decisions.values()].filter((d) => d.kind === "new").length;
   root.innerHTML = `<div class="steps"><span>1 Tiedosto</span><span>2 Sarakkeet</span><b>3 Tarkistus</b></div>
     ${productDatalist()}
     <p class="lead">Myynnit ${fiDate(s.date)} tiedostosta <b>${esc(s.fileName)}</b>. Uusille kassan tuotteille valitaan kerran, mitä varastosta vähennetään – jatkossa ne kohdistuvat automaattisesti.</p>
     ${
-      n || nNew
+      n || (nNew && !hasGroups)
         ? `<div class="card bulk">
-            ${n ? `<b>${n} tuotetta odottaa valintaa.</b>
-            <button class="btn" id="allnew">Luo kaikki puuttuvat varastotuotteiksi</button>
-            <button class="btn" id="allign">Merkitse kaikki puuttuvat: ei seurantaa</button>` : ""}
-            <label>Uusien tuotteiden kategoria <select id="newcat">${catOptions(s.newCat)}</select></label>
+            ${n ? `<div class="bulk-row"><b>${n} tuotetta odottaa valintaa.</b> Valitse varastossa pidettävät kioskituotteet (juomat, makeiset ym.) ja merkitse ruoka-annokset ja muut pois seurannasta.</div>
+            ${groups
+              .map(
+                ([g, c]) =>
+                  `<div class="bulk-row" data-group="${esc(g)}"><span class="bulk-name">${g ? esc(g) : hasGroups ? "(ei ryhmää)" : "Kaikki puuttuvat"} <span class="muted">${c} kpl</span></span>
+                  <button class="btn small" data-bulk="new">Varastotuotteiksi</button>
+                  <button class="btn small" data-bulk="ignore">Ei seurantaa</button></div>`
+              )
+              .join("")}` : ""}
+            ${hasGroups ? `<div class="bulk-row muted">Uudet varastotuotteet saavat kategoriakseen kassan tuoteryhmän.</div>` : `<label>Uusien tuotteiden kategoria <select id="newcat">${catOptions(s.newCat)}</select></label>`}
           </div>`
         : ""
     }
-    <table class="review"><thead><tr><th>Kassan tuote</th><th class="r">Myyty</th><th>Tila</th><th>Vähennetään varastosta (yhtä myytyä kohti)</th></tr></thead><tbody>${s.rows
+    <table class="review"><thead><tr><th>Kassan tuote</th>${hasGroups ? "<th>Ryhmä</th>" : ""}<th class="r">Myyty</th><th>Tila</th><th>Vähennetään varastosta (yhtä myytyä kohti)</th></tr></thead><tbody>${s.rows
       .map((r) => {
         const key = norm(r.name);
-        return `<tr data-key="${esc(key)}"><td>${esc(r.name)}</td><td class="r"><b>${num(r.qty)}</b></td><td class="st">${badge(key)}</td><td>${control(r, key)}</td></tr>`;
+        return `<tr data-key="${esc(key)}"><td>${esc(r.name)}</td>${hasGroups ? `<td class="muted">${esc(r.group)}</td>` : ""}<td class="r"><b>${num(r.qty)}</b></td><td class="st">${badge(key)}</td><td>${control(r, key)}</td></tr>`;
       })
       .join("")}</tbody></table>
     <div class="actions sticky">
@@ -260,12 +272,14 @@ function stepReview(root: HTMLElement, s: Session) {
     else s.decisions.set(key, { kind });
     app.render();
   });
-  const bulk = (kind: "new" | "ignore") => {
-    for (const r of open()) s.decisions.set(norm(r.name), { kind });
+  root.addEventListener("click", (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>("[data-bulk]");
+    if (!b) return;
+    const group = b.closest<HTMLElement>("[data-group]")!.dataset.group!;
+    const kind = b.dataset.bulk as "new" | "ignore";
+    for (const r of open()) if (r.group === group) s.decisions.set(norm(r.name), { kind });
     app.render();
-  };
-  root.querySelector("#allnew")?.addEventListener("click", () => bulk("new"));
-  root.querySelector("#allign")?.addEventListener("click", () => bulk("ignore"));
+  });
   $(root, "#back").addEventListener("click", () => ((s.step = 2), app.render()));
   $(root, "#cancel").addEventListener("click", () => {
     if (confirm("Keskeytetäänkö tuonti? Mitään ei kirjata.")) (ses = null), app.render();
@@ -287,7 +301,13 @@ function stepReview(root: HTMLElement, s: Session) {
         else if (d.kind === "new") {
           const ex = productByName(r.name);
           if (ex) ex.active = true;
-          const p = ex ?? newProduct({ name: r.name, category: s.newCat });
+          const category = r.group || s.newCat;
+          if (!state.settings.categories.some((c) => norm(c.name) === norm(category)))
+            state.settings.categories.push({ name: category, alcohol: false });
+          const p = ex ?? newProduct({
+            name: r.name,
+            category: state.settings.categories.find((c) => norm(c.name) === norm(category))!.name,
+          });
           if (!ex) created++;
           l.components.push({ productId: p.id, qty: 1 });
         }

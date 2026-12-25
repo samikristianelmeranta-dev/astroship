@@ -11,7 +11,7 @@ const VIEWS: Record<string, { title: string; render: (el: HTMLElement) => void }
   havikki: { title: "Hävikki", render: (el) => viewEntry(el, "havikki") },
   inventaario: { title: "Inventaario", render: viewCount },
   tuotteet: { title: "Tuotteet", render: viewProducts },
-  kohdistukset: { title: "Kohdistukset ja reseptit", render: viewLinks },
+  kohdistukset: { title: "Kohdistukset", render: viewLinks },
   tapahtumat: { title: "Tapahtumat", render: viewMoves },
   raportit: { title: "Raportit", render: viewReport },
   asetukset: { title: "Asetukset", render: viewSettings },

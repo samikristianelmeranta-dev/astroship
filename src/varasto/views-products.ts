@@ -35,7 +35,7 @@ export function viewDashboard(root: HTMLElement) {
     html += `<div class="card intro">
       <h2>Tervetuloa! Näin pääset alkuun</h2>
       <ol>
-        <li><b>Lataa kassan myyntiraportti.</b> Ota Mandosta tuotekohtainen myyntiraportti Excel-tiedostona ja pudota se <a href="#tuonti">Myyntien tuonti</a> ‑sivulle. Tuotteet voi luoda suoraan raportin riveistä yhdellä napilla.</li>
+        <li><b>Lataa kassan myyntiraportti.</b> Ota Mandosta tuotekohtainen myyntiraportti Excel-tiedostona ja pudota se <a href="#tuonti">Myyntien tuonti</a> ‑sivulle. Kioskituotteet (juomat, makeiset ym.) voi luoda varastoon suoraan raportin riveistä, ja ruoka-annokset merkitään samalla pois varastoseurannasta.</li>
         <li><b>Tee alkuinventaario.</b> Laske hyllyt ja syötä määrät <a href="#inventaario">Inventaario</a>-sivulla – näin saldot lähtevät oikeista luvuista.</li>
         <li><b>Kirjaa saapuvat kuormat</b> <a href="#saapuneet">Saapuneet</a>-sivulla ja lataa myynnit esimerkiksi kerran päivässä tai viikossa.</li>
       </ol>
@@ -209,7 +209,7 @@ export const linkText = (l: Link) =>
 
 let lq = "";
 export function viewLinks(root: HTMLElement) {
-  root.innerHTML = `<p class="lead">Kohdistus kertoo, mitä varastosta vähenee, kun kassassa myydään tuote. Yksinkertaisin on 1 : 1, mutta annokselle voi määrittää reseptin (esim. hampurilainen = 1 sämpylä + 1 pihvi) ja hanatuotteelle määrän (esim. 0,5 l tynnyristä).</p>
+  root.innerHTML = `<p class="lead">Kohdistus kertoo, mitä varastosta vähenee, kun kassassa myydään tuote. Yleensä se on 1 : 1. Määrää voi muuttaa (esim. kassan ”6-pack” vähentää 6 tölkkiä tai hanatuote 0,5 l tynnyristä). Ruoka-annokset ja muut tuotteet, joita ei pidetä varastossa, merkitään ”Ei varastoseurantaa” – ne ohitetaan myyntien tuonnissa automaattisesti.</p>
     <div class="toolbar">
       <input type="search" id="q" placeholder="Hae kassan tuotetta…" value="${esc(lq)}">
       <span class="grow"></span>
@@ -243,7 +243,7 @@ export function editLink(l?: Link) {
     l ? "Muokkaa kohdistusta" : "Uusi kohdistus",
     `<form class="form">${productDatalist()}
       <label>Kassan tuotenimi (täsmälleen kuten raportissa)<input name="name" required value="${esc(l?.name ?? "")}"${l ? " readonly" : ""}></label>
-      <label class="chk"><input type="checkbox" name="ignore"${l?.ignore ? " checked" : ""}> Ei varastoseurantaa (esim. pantti, palvelu)</label>
+      <label class="chk"><input type="checkbox" name="ignore"${l?.ignore ? " checked" : ""}> Ei varastoseurantaa (esim. ruoka-annokset, pantti)</label>
       <div id="comps"><div class="comp-head"><span>Varastotuote</span><span>Määrä / myyty kpl</span><span></span></div></div>
       <button type="button" class="btn" id="addc">＋ Lisää rivi</button>
       <div class="actions">
