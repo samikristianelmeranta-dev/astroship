@@ -1,6 +1,6 @@
 // Näkymät: Yleiskatsaus, Tuotteet, Kohdistukset
 import {
-  state, save, balances, productById, productByName, newProduct, UNITS,
+  state, save, balances, isRemote, productById, productByName, newProduct, UNITS,
   type Product, type Link,
 } from "./db";
 import { $, app, esc, eur, fiDate, modal, norm, num, parseNum, toast, uid } from "./util";
@@ -28,7 +28,7 @@ export function viewDashboard(root: HTMLElement) {
   const neg = act.filter((p) => (bal.get(p.id) ?? 0) < -0.0005);
   const lastImp = [...state.imports].sort((a, b) => b.ts - a.ts)[0];
   const lb = state.settings.lastBackup;
-  const backupOld = state.movements.length > 0 && (!lb || Date.now() - lb > 7 * 864e5);
+  const backupOld = !isRemote() && state.movements.length > 0 && (!lb || Date.now() - lb > 7 * 864e5);
 
   let html = "";
   if (!state.products.length) {

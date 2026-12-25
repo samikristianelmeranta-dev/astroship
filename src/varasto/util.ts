@@ -66,7 +66,7 @@ export const norm = (s: unknown): string =>
     .toLowerCase();
 
 export function toast(msg: string, kind: "ok" | "err" = "ok") {
-  const box = document.getElementById("toasts")!;
+  const box = ui.root.querySelector("#toasts")!;
   const el = document.createElement("div");
   el.className = "toast " + kind;
   el.textContent = msg;
@@ -79,7 +79,7 @@ export function modal(title: string, bodyHtml: string): HTMLDialogElement {
   const dlg = document.createElement("dialog");
   dlg.className = "modal";
   dlg.innerHTML = `<div class="modal-head"><h2>${esc(title)}</h2><button type="button" class="btn ghost" data-close aria-label="Sulje">✕</button></div><div class="modal-body">${bodyHtml}</div>`;
-  document.body.appendChild(dlg);
+  (ui.root instanceof Document ? document.body : ui.root).appendChild(dlg);
   dlg.addEventListener("close", () => dlg.remove());
   dlg.addEventListener("click", (e) => {
     if ((e.target as HTMLElement).closest("[data-close]")) dlg.close();
@@ -115,4 +115,10 @@ export const $ = <T extends HTMLElement = HTMLElement>(
 export const app = {
   render: () => {},
   go: (_view: string) => {},
+};
+
+/** Juuri, jonka sisään käyttöliittymä piirretään (shadow root) */
+export const ui: { root: Document | ShadowRoot; embed: boolean } = {
+  root: document,
+  embed: false,
 };

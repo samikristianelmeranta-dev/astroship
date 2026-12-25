@@ -1,4 +1,6 @@
-:root {
+:host {
+  all: initial;
+  display: block;
   --bg: #f6f4ef;
   --card: #fff;
   --ink: #1f2a24;
@@ -15,8 +17,9 @@
   --radius: 10px;
 }
 * { box-sizing: border-box; }
-html { font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
-body { margin: 0; display: flex; min-height: 100vh; }
+:host { font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); }
+.kv { display: flex; min-height: 100vh; background: var(--bg); }
+.kv.embed { min-height: 0; border: 1px solid var(--line); border-radius: 12px; overflow: clip; }
 a { color: var(--brand); }
 h1 { font-size: 1.6rem; margin: 0 0 1rem; }
 h2 { font-size: 1.1rem; margin: 0 0 .75rem; }
@@ -33,7 +36,7 @@ p { margin: .5rem 0; }
 main { flex: 1; min-width: 0; padding: 1.5rem 2rem 4rem; max-width: 76rem; }
 
 @media (max-width: 860px) {
-  body { flex-direction: column; }
+  .kv { flex-direction: column; }
   .side { width: auto; height: auto; position: static; padding: .6rem .5rem; }
   .brand { padding: 0 .5rem .4rem; display: flex; gap: .6rem; align-items: baseline; }
   .brand b { font-size: 1rem; }
@@ -41,6 +44,15 @@ main { flex: 1; min-width: 0; padding: 1.5rem 2rem 4rem; max-width: 76rem; }
   #nav a { white-space: nowrap; padding: .5rem .7rem; }
   main { padding: 1rem .75rem 4rem; }
 }
+.kv.embed { flex-direction: column; }
+.kv.embed .side { width: auto; height: auto; position: static; padding: .6rem .5rem; }
+.kv.embed .brand { padding: 0 .5rem .4rem; display: flex; gap: .6rem; align-items: baseline; }
+.kv.embed .brand b { font-size: 1rem; }
+.kv.embed #nav { flex-direction: row; flex-wrap: wrap; }
+.kv.embed #nav a { white-space: nowrap; padding: .5rem .7rem; }
+.kv.embed main { padding: 1rem .75rem 4rem; }
+.kv.embed main { max-width: none; }
+.kv.embed .actions.sticky { position: static; }
 
 .muted { color: var(--muted); }
 .lead { max-width: 52rem; }
@@ -148,7 +160,7 @@ table.count input { width: 7rem; text-align: right; }
 @media print {
   .no-print, #toasts { display: none !important; }
   .print-only { display: block; }
-  html, body { background: #fff; }
+  .kv { background: #fff; border: 0 !important; }
   main { padding: 0; max-width: none; }
   table { border: 0; font-size: 11pt; }
   th, td { padding: .25rem .4rem; border-bottom: 1px solid #999; }

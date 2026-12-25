@@ -1,6 +1,6 @@
 // Näkymät: Saapuneet, Hävikki, Inventaario, Tapahtumat, Raportit, Asetukset
 import {
-  state, save, addMove, balances, isAlcohol, newProduct, productById, productByName,
+  state, save, addMove, isRemote, balances, isAlcohol, newProduct, productById, productByName,
   replaceState, TYPE_LABEL, WASTE_REASONS, type MoveType, type Product,
 } from "./db";
 import { $, app, download, downloadCsv, esc, eur, fiDate, norm, num, parseNum, toast, today } from "./util";
@@ -308,7 +308,11 @@ export function viewReport(root: HTMLElement) {
 export function viewSettings(root: HTMLElement) {
   const lb = state.settings.lastBackup;
   root.innerHTML = `<div class="card"><h2>Varmuuskopio</h2>
-      <p>Kaikki tiedot tallentuvat <b>vain tämän laitteen tähän selaimeen</b>. Ota varmuuskopio säännöllisesti ja säilytä se muualla (sähköposti, pilvi, muistitikku). Samalla tiedostolla tiedot voi siirtää toiselle laitteelle.</p>
+      <p>${
+        isRemote()
+          ? "Tiedot tallentuvat verkkosivuston tietokantaan ja ovat käytössä kaikilla laitteilla. Varmuuskopio kannattaa silti ladata talteen säännöllisesti."
+          : "Kaikki tiedot tallentuvat <b>vain tämän laitteen tähän selaimeen</b>. Ota varmuuskopio säännöllisesti ja säilytä se muualla (sähköposti, pilvi, muistitikku). Samalla tiedostolla tiedot voi siirtää toiselle laitteelle."
+      }</p>
       <p class="muted">Viimeisin varmuuskopio: ${lb ? new Date(lb).toLocaleString("fi-FI") : "ei otettu"}</p>
       <div class="actions"><button class="btn primary" id="backup">⬇ Lataa varmuuskopio</button>
       <label class="btn">⬆ Palauta varmuuskopiosta<input type="file" id="restore" accept=".json" hidden></label></div>
@@ -323,7 +327,7 @@ export function viewSettings(root: HTMLElement) {
       <form class="toolbar" id="addcat"><input name="name" placeholder="Uusi kategoria" required><button class="btn">Lisää</button></form>
     </div>
     <div class="card"><h2>Tyhjennä kaikki tiedot</h2>
-      <p class="muted">Poistaa tuotteet, kohdistukset ja koko tapahtumahistorian tästä selaimesta. Ota ensin varmuuskopio.</p>
+      <p class="muted">Poistaa tuotteet, kohdistukset ja koko tapahtumahistorian pysyvästi. Ota ensin varmuuskopio.</p>
       <button class="btn danger" id="wipe">Tyhjennä…</button>
     </div>`;
   $(root, "#backup").addEventListener("click", async () => {

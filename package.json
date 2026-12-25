@@ -8,7 +8,8 @@
     "start": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "build:wp": "node scripts/build-wp-plugin.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^4.2.0",
@@ -27,5 +28,8 @@
     "read-excel-file": "^9.3.32",
     "sharp": "^0.33.5",
     "tailwindcss": "^4.0.14"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
   }
 }

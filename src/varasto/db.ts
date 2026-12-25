@@ -1,5 +1,5 @@
 // Tietomalli ja tallennus selaimen IndexedDB-tietokantaan
-import { norm, uid } from "./util";
+import { app, norm, toast, uid } from "./util";
 
 export interface Product {
   id: string;
@@ -120,7 +120,96 @@ function open(): Promise<IDBDatabase> {
   }));
 }
 
+// ---- WordPress-taustapalvelu (lisäosa) ----
+interface Remote {
+  url: string;
+  nonce: string;
+}
+let remote: Remote | null = null;
+let rev = 0;
+/** Palvelimella jo olevien tapahtumien tunnisteet: tapahtumista lähetetään vain muutokset */
+let synced = new Set<string>();
+let queue: Promise<unknown> = Promise.resolve();
+class Conflict extends Error {}
+
+export const useRemote = (r: Remote) => (remote = r);
+
+async function api(method: "GET" | "POST", body?: unknown) {
+  let r: Response;
+  try {
+    r = await fetch(remote!.url, {
+      method,
+      credentials: "same-origin",
+      headers: { "X-WP-Nonce": remote!.nonce, "Content-Type": "application/json" },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  } catch {
+    throw new Error("Yhteys palvelimeen ei toimi. Tarkista verkkoyhteys.");
+  }
+  if (r.status === 409) throw new Conflict();
+  if (r.status === 401 || r.status === 403)
+    throw new Error("Istunto on vanhentunut. Lataa sivu uudelleen ja kirjaudu sisään.");
+  if (!r.ok) throw new Error(`Palvelinvirhe (${r.status}). Yritä uudelleen.`);
+  return r.json();
+}
+
+function applyRemote(res: { rev: number; data: Partial<State> }) {
+  const d = defaults();
+  const arr = <T,>(v: unknown, fb: T[]): T[] => (Array.isArray(v) ? (v as T[]) : fb);
+  const st = res.data.settings;
+  state = {
+    products: arr(res.data.products, d.products),
+    links: arr(res.data.links, d.links),
+    movements: arr(res.data.movements, d.movements),
+    imports: arr(res.data.imports, d.imports),
+    settings: { ...d.settings, ...(st && !Array.isArray(st) ? st : {}) },
+  };
+  rev = res.rev;
+  synced = new Set(state.movements.map((m) => m.id));
+}
+
+async function remoteSave(keys: readonly Key[]) {
+  const data: Record<string, unknown> = {};
+  for (const k of keys) {
+    if (k !== "movements") data[k] = state[k];
+    else {
+      const now = new Set(state.movements.map((m) => m.id));
+      data[k] = {
+        add: state.movements.filter((m) => !synced.has(m.id)),
+        remove: [...synced].filter((id) => !now.has(id)),
+      };
+    }
+  }
+  try {
+    const res = await api("POST", { rev, data });
+    rev = res.rev;
+    if (keys.includes("movements")) synced = new Set(state.movements.map((m) => m.id));
+  } catch (err) {
+    if (err instanceof Conflict) {
+      applyRemote(await api("GET"));
+      toast("Tietoja on muutettu toisella laitteella. Uusimmat tiedot ladattiin – tee kirjaus uudelleen.", "err");
+      app.render();
+    } else toast((err as Error).message, "err");
+    throw err;
+  }
+}
+
+/** Hakee palvelimelta muiden laitteiden tekemät muutokset */
+export function refreshRemote() {
+  if (!remote) return;
+  queue = queue
+    .then(async () => {
+      const res = await api("GET");
+      if (res.rev !== rev) {
+        applyRemote(res);
+        app.render();
+      }
+    })
+    .catch(() => {});
+}
+
 export async function load() {
+  if (remote) return applyRemote(await api("GET"));
   const db = await open();
   const tx = db.transaction("kv");
   const st = tx.objectStore("kv");
@@ -144,6 +233,11 @@ export async function load() {
 
 /** Tallentaa annetut kokoelmat (oletuksena kaikki) */
 export async function save(...keys: Key[]) {
+  if (remote) {
+    const p = queue.then(() => remoteSave(keys.length ? keys : KEYS));
+    queue = p.catch(() => {});
+    return p;
+  }
   let db: IDBDatabase;
   try {
     db = await open();
@@ -159,6 +253,8 @@ export async function save(...keys: Key[]) {
     tx.onabort = () => rej(tx.error);
   });
 }
+
+export const isRemote = () => !!remote;
 
 export function replaceState(s: Partial<State>) {
   const d = defaults();
