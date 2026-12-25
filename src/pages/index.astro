@@ -1,17 +1,46 @@
 ---
-import Container from "@/components/container.astro";
-import Cta from "@/components/cta.astro";
-import Features from "@/components/features.astro";
-import Hero from "@/components/hero.astro";
-import Logos from "@/components/logos.astro";
-import Layout from "@/layouts/Layout.astro";
+import "../varasto/varasto.css";
+
+const nav = [
+  ["yleiskatsaus", "Yleiskatsaus"],
+  ["tuonti", "Myyntien tuonti"],
+  ["saapuneet", "Saapuneet"],
+  ["havikki", "Hävikki"],
+  ["inventaario", "Inventaario"],
+  ["tuotteet", "Tuotteet"],
+  ["kohdistukset", "Kohdistukset"],
+  ["tapahtumat", "Tapahtumat"],
+  ["raportit", "Raportit"],
+  ["asetukset", "Asetukset"],
+];
 ---
 
-<Layout title="">
-  <Container>
-    <Hero />
-    <Features />
-    <Logos />
-    <Cta />
-  </Container>
-</Layout>
+<!doctype html>
+<html lang="fi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Varasto – Piikkiön Kipsa</title>
+  </head>
+  <body>
+    <aside class="side no-print">
+      <div class="brand">
+        <b>Piikkiön Kipsa</b>
+        <span>Varastokirjanpito · Since 1981</span>
+      </div>
+      <nav id="nav">
+        {nav.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}
+      </nav>
+    </aside>
+    <main>
+      <h1 id="title" class="no-print">Varasto</h1>
+      <div id="view"><p class="muted">Ladataan…</p></div>
+    </main>
+    <div id="toasts" aria-live="polite"></div>
+    <script>
+      import "../varasto/main.ts";
+    </script>
+  </body>
+</html>
