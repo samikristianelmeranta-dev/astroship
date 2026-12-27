@@ -10,7 +10,7 @@
 
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-define( 'NORDIC_VERSION', '2.15.1' );
+define( 'NORDIC_VERSION', '2.15.2' );
 
 /**
  * Vanhat sivukohtaiset tyylit (_nordic_page_css) saa tarvittaessa takaisin päälle
@@ -1239,7 +1239,9 @@ function nordic_robots_txt( $output, $public ) {
 	}
 	// Sivusto sallii kaikki robotit (myös AI-haut: GPTBot, ClaudeBot, PerplexityBot,
 	// Google-Extended ym.), joten erillisiä User-agent-ryhmiä ei tarvita.
-	if ( strpos( $output, 'Sitemap:' ) === false ) {
+	// WordPressin oma sivukartta ilmoitetaan vain, kun se on käytössä. SEO-lisäosa (esim. Slim SEO)
+	// korvaa sen omalla osoitteellaan /sitemap.xml ja lisää rivin itse: silloin wp-sitemap.xml antaisi 404.
+	if ( strpos( $output, 'Sitemap:' ) === false && has_action( 'init', 'wp_sitemaps_get_server' ) ) {
 		$output .= "\nSitemap: " . home_url( '/wp-sitemap.xml' ) . "\n";
 	}
 	$output .= '# Tiivis kuvaus sivustosta kielimalleille (llms.txt): ' . home_url( '/llms.txt' ) . "\n";
@@ -1918,6 +1920,13 @@ add_filter( 'wp_sitemaps_add_provider', function ( $provider, $name ) {
 
 // Varmistus: taksonomioiden sivukartta tyhjäksi, vaikka jokin lisäosa ottaisi sen takaisin käyttöön.
 add_filter( 'wp_sitemaps_taxonomies', '__return_empty_array' );
+
+// Sama Slim SEO -lisäosan sivukartalle (/sitemap.xml): arkistot ovat noindex, joten ne eivät kuulu sivukarttaan,
+// eivätkä kopio-etusivu ja kiitossivu.
+add_filter( 'slim_seo_sitemap_taxonomies', '__return_empty_array' );
+add_filter( 'slim_seo_sitemap_post_ignore', function ( $ignore, $post ) {
+	return $ignore || ( 'page' === $post->post_type && in_array( $post->post_name, array_merge( nordic_noindex_slugs(), nordic_hidden_slugs() ), true ) );
+}, 10, 2 );
 
 /** Arkiston otsikko ilman etuliitettä "Kategoria:" tai "Avainsana:". */
 add_filter( 'get_the_archive_title_prefix', '__return_empty_string' );
