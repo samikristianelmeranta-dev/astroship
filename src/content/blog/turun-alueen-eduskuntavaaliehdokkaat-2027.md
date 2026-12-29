@@ -53,11 +53,13 @@ RKP on vahva erityisesti Turussa, Paraisilla ja saaristossa. Piiri on nimennyt e
 
 ### Kristillisdemokraatit
 
-KD on koonnut jo nimetyt ehdokkaansa yhdelle sivulle, ja sieltä löytyvät myös Varsinais-Suomen nimet: [Kristillisdemokraatit: Tutustu jo nimettyihin ehdokkaisiin](https://www.kd.fi/ajankohtaista/tiedotteet/tutustu-jo-nimettyihin-eduskuntavaaliehdokkaisiin/).
+Varsinais-Suomen KD on koonnut ehdokkaansa piirin sivuille: [KD Varsinais-Suomi: Eduskuntavaalit 2027](https://www.kdvarsinais-suomi.fi/eduskuntavaalit-2027). KD on Varsinais-Suomessa vaaliliitossa Liike Nytin kanssa, josta kerron lisää alla.
 
 ### Liike Nyt
 
 Ja sitten se puolue, jonka listalla minä olen. Liike Nyt julkaisee ehdokkaitaan vaalipiireittäin omalla vaalisivullaan: [Liike Nyt: Eduskuntavaalit 2027](https://www.liikenyt.fi/eduskuntavaalit2027).
+
+Liike Nyt ja KD ovat sopineet Varsinais-Suomessa, Hämeessä ja Oulussa **teknisestä vaaliliitosta** ([KD-lehti](https://www.kd.fi/kd-lehti/politiikka/kd-ja-liike-nyt-vaaliliittoon-hameen-oulun-ja-varsinais-suomen-vaalipiireissa/)). Se tarkoittaa, että puolueiden äänet lasketaan paikkajaossa yhteen, mutta kumpikin pitää oman ohjelmansa ja kampanjansa. Kerroin vaaliliitoista enemmän täällä: [Mitä tarkoittaa vaaliliitto?](/blogi/mita-tarkoittaa-vaaliliitto/)
 
 > **Olen itse ehdolla.** Olen Sami Elmeranta, kaarinalainen yrittäjä ja kolmen lapsen isä, ja lähden Liike Nytin ehdokkaaksi Varsinais-Suomesta. Minulla ei ole isoa kampanjabudjettia, mutta minulla on selkeä linja: työn pitää kannattaa, rahat hoitoon eikä hallintoon, ja Varsinais-Suomelle vahva ääni. Kerroin päätöksestäni tarkemmin täällä: [Olen eduskuntavaaliehdokkaana vuoden 2027 vaaleissa](/blogi/olen-eduskuntavaaliehdokas-2027/).
 
@@ -114,8 +116,17 @@ Varsinais-Suomi ei kuitenkaan äänestä kuten koko maa. Kokoomus ja vasemmistol
 | Keskusta | 2 | +1 |
 | Vihreät | 1 | ± 0 |
 | RKP | 1 | ± 0 |
+| KD + Liike Nyt (vaaliliitto) | 0–1 | 0 / +1 |
 
-Suurin epävarmuus on viimeisissä paikoissa. Yksi tai kaksi paikkaa voi ratketa muutamalla sadalla äänellä, ja juuri sinne pienemmät puolueet tähtäävät. Liike Nytillä ei ole Varsinais-Suomesta nyt yhtään edustajaa, ja paikan saaminen vaatii noin viiden prosentin osuuden alueen äänistä. Se on kova tavoite, mutta 18 paikan vaalipiirissä se ei ole mahdoton.
+Suurin epävarmuus on viimeisissä paikoissa. Yksi tai kaksi paikkaa voi ratketa muutamalla sadalla äänellä, ja juuri sinne pienemmät puolueet tähtäävät.
+
+### Vaaliliitto muuttaa laskelmaa
+
+KD ja Liike Nyt eivät kumpikaan saisi Varsinais-Suomesta yksin paikkaa nykyisillä kannatusluvuilla. Vaaliliitossa niiden äänet lasketaan kuitenkin yhteen, ja d'Hondtin menetelmä kohtelee liittoa yhtenä listana.
+
+Omassa laskelmassani liitto saisi paikan, kun sen yhteinen osuus Varsinais-Suomen äänistä nousee **noin 4,5–5 prosenttiin**. Silloin paikka lähtisi todennäköisimmin keskustan toiselta tai jonkin ison puolueen viimeiseltä ehdokkaalta. Alle neljän prosentin kannatuksella paikkaa tuskin irtoaa.
+
+Tavoite on siis realistinen mutta tiukka. Liiton äänistä paikan saa se ehdokas, jolla on eniten henkilökohtaisia ääniä, oli hän sitten KD:n tai Liike Nytin listalta.
 
 ## Entä millainen ensi eduskunnasta voisi tulla?
 
@@ -146,6 +157,10 @@ Kokoomus sai 5 paikkaa, perussuomalaiset 4, SDP 3, vasemmistoliitto 2 sekä kesk
 ### Voiko turkulainen äänestää kaarinalaista ehdokasta?
 
 Voi. Kaikki Varsinais-Suomen kunnat kuuluvat samaan vaalipiiriin, joten voit äänestää ketä tahansa sen ehdokasta.
+
+### Onko Liike Nyt vaaliliitossa Varsinais-Suomessa?
+
+On. Liike Nyt ja kristillisdemokraatit ovat teknisessä vaaliliitossa Varsinais-Suomen, Hämeen ja Oulun vaalipiireissä. Puolueiden äänet lasketaan paikkajaossa yhteen, mutta ne pitävät omat ohjelmansa.
 
 ### Milloin eduskuntavaalit 2027 pidetään?
 

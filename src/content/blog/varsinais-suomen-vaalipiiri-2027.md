@@ -106,7 +106,7 @@ Henkilökohtaisissa äänissä läpimenoraja vaihtelee paljon. Ison puolueen lis
 
 ### Siksi vaaliliitot ovat tärkeitä
 
-Pienet puolueet tekevät usein vaaliliittoja, jotta äänet eivät mene "hukkaan". Vaaliliitossa puolueiden äänet lasketaan yhteen, ja d'Hondtin menetelmä kohtelee liittoa yhtenä listana. Kerroin aiheesta tarkemmin: [Mitä tarkoittaa vaaliliitto?](/blogi/mita-tarkoittaa-vaaliliitto/)
+Pienet puolueet tekevät usein vaaliliittoja, jotta äänet eivät mene "hukkaan". Vaaliliitossa puolueiden äänet lasketaan yhteen, ja d'Hondtin menetelmä kohtelee liittoa yhtenä listana. Vuoden 2027 vaaleissa esimerkiksi Liike Nyt ja kristillisdemokraatit ovat Varsinais-Suomessa teknisessä vaaliliitossa ([KD-lehti](https://www.kd.fi/kd-lehti/politiikka/kd-ja-liike-nyt-vaaliliittoon-hameen-oulun-ja-varsinais-suomen-vaalipiireissa/)). Kerroin aiheesta tarkemmin: [Mitä tarkoittaa vaaliliitto?](/blogi/mita-tarkoittaa-vaaliliitto/)
 
 ## Mitkä asiat ovat Varsinais-Suomessa esillä vuonna 2027?
 

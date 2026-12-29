@@ -50,7 +50,7 @@ Toivon tietenkin itselleni menestystä. Olisin valehtelija, jos väittäisin muu
 
 Samalla haluan puolueelleni onnistumisen. Liike Nytillä ei ole tällä hetkellä yhtään kansanedustajaa Varsinais-Suomesta. **Meille onnistuminen on se, että saamme Varsinais-Suomen alueelta edustajan eduskuntaan.** Jos se olen minä, olen kiitollinen. Jos se on joku toinen listaltamme, olen yhtä iloinen, koska silloin teimme yhdessä sen, mitä lähdimme tekemään.
 
-Suomen vaalijärjestelmässä jokainen ääni puolueen ehdokkaalle kasvattaa koko listan yhteistä äänimäärää. Ääni minulle on siis aina myös ääni sille, että Varsinais-Suomesta nousee Liike Nytin edustaja. Varsinais-Suomesta valitaan nyt 18 kansanedustajaa, ja kerroin vaalipiirin laskutavasta tarkemmin täällä: [Varsinais-Suomen vaalipiiri 2027](/blogi/varsinais-suomen-vaalipiiri-2027/).
+Liike Nyt on Varsinais-Suomessa teknisessä vaaliliitossa kristillisdemokraattien kanssa ([KD-lehti](https://www.kd.fi/kd-lehti/politiikka/kd-ja-liike-nyt-vaaliliittoon-hameen-oulun-ja-varsinais-suomen-vaalipiireissa/)). Paikkajaossa liiton kaikkien ehdokkaiden äänet lasketaan yhteen. Ääni minulle kasvattaa siis aina sitä yhteistä potia, josta Varsinais-Suomeen voi nousta liiton edustaja. Paikan saa liiton eniten henkilökohtaisia ääniä kerännyt ehdokas. Varsinais-Suomesta valitaan nyt 18 kansanedustajaa, ja kerroin vaalipiirin laskutavasta tarkemmin täällä: [Varsinais-Suomen vaalipiiri 2027](/blogi/varsinais-suomen-vaalipiiri-2027/).
 
 ## Miten voit auttaa?
 
