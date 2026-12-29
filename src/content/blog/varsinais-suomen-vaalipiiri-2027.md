@@ -3,6 +3,7 @@ draft: false
 title: "Varsinais-Suomen vaalipiiri 2027: paikat, puolueet ja miten ääni muuttuu kansanedustajaksi"
 snippet: "Varsinais-Suomen vaalipiiristä valitaan eduskuntavaaleissa 2027 yksi kansanedustaja aiempaa enemmän, eli 18. Kerron, mitä kuntia vaalipiiriin kuuluu, miten paikat jakautuivat vuonna 2023 ja miten d'Hondtin menetelmä ratkaisee, kuka pääsee eduskuntaan."
 publishDate: "2026-10-28 13:00"
+updatedDate: "2026-12-29 09:00"
 category: "Politiikka"
 tags: ["Varsinais-Suomi", "vaalipiiri", "eduskuntavaalit 2027", "d'Hondt", "Kaarina", "Turku"]
 ---
@@ -45,15 +46,15 @@ Vuoden 2023 eduskuntavaaleissa Varsinais-Suomesta valittiin 17 kansanedustajaa. 
 
 | Puolue | Paikat 2023 |
 |---|---|
-| Kokoomus | 4 |
+| Kokoomus | 5 |
 | Perussuomalaiset | 4 |
-| SDP | 4 |
+| SDP | 3 |
 | Vasemmistoliitto | 2 |
 | Keskusta | 1 |
 | Vihreät | 1 |
 | RKP | 1 |
 
-Kolme suurinta puoluetta olivat lähes tasoissa, ja vaali-illan tulos ratkesi vasta myöhään. ([Yle](https://yle.fi/a/74-20025465), [Tilastokeskus](https://stat.fi/fi/julkaisu/cl8lkinf9pwt30cvz5uvtgprk))
+Vaali-iltana kolme suurinta puoluetta olivat pitkään tasoissa, mutta lopulta kokoomus nousi viiteen paikkaan pääministeri Petteri Orpon vetämänä. ([vaalit.fi](https://tulospalvelu.vaalit.fi/EKV-2023/fi/val03.html), [Yle](https://yle.fi/a/74-20025506))
 
 Liike Nyt ei saanut Varsinais-Suomesta paikkaa vuonna 2023. Sen ainoa kansanedustaja, Harry Harkimo, valittiin Uudeltamaalta. Jos haluat tietää puolueesta lisää, lue [Mikä on Liike Nyt?](/blogi/mika-on-liike-nyt/)
 
@@ -137,7 +138,7 @@ Kaikki Varsinais-Suomen maakunnan kunnat, esimerkiksi Turku, Salo, Kaarina, Rais
 
 ### Miten Varsinais-Suomen paikat jakautuivat 2023?
 
-Kokoomus, perussuomalaiset ja SDP saivat kukin neljä paikkaa, vasemmistoliitto kaksi sekä keskusta, vihreät ja RKP kukin yhden.
+Kokoomus sai viisi paikkaa, perussuomalaiset neljä, SDP kolme, vasemmistoliitto kaksi sekä keskusta, vihreät ja RKP kukin yhden.
 
 ### Mikä on d'Hondtin menetelmä?
 

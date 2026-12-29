@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- WordPress-tuontitiedosto: uudet artikkelit luonnoksina. Työkalut → Tuo → WordPress. -->
+<rss version="2.0"
+	xmlns:excerpt="http://wordpress.org/export/1.2/excerpt/"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:wp="http://wordpress.org/export/1.2/"
+>
+<channel>
+	<title>Sami Elmeranta</title>
+	<link>https://www.samielmeranta.fi</link>
+	<description>Tolkun poliitikko</description>
+	<language>fi</language>
+	<wp:wxr_version>1.2</wp:wxr_version>
+	<wp:base_site_url>https://www.samielmeranta.fi</wp:base_site_url>
+	<wp:base_blog_url>https://www.samielmeranta.fi</wp:base_blog_url>
+	<wp:author><wp:author_id>2</wp:author_id><wp:author_login><![CDATA[Sami Elmeranta]]></wp:author_login><wp:author_display_name><![CDATA[Sami Elmeranta]]></wp:author_display_name><wp:author_first_name><![CDATA[Sami]]></wp:author_first_name><wp:author_last_name><![CDATA[Elmeranta]]></wp:author_last_name></wp:author>
+	<wp:category><wp:term_id>15</wp:term_id><wp:category_nicename><![CDATA[politiikka]]></wp:category_nicename><wp:category_parent><![CDATA[]]></wp:category_parent><wp:cat_name><![CDATA[Politiikka]]></wp:cat_name></wp:category>
+	<generator>https://wordpress.org/?v=6.8</generator>
+	<item>
+		<title><![CDATA[Turun alueen eduskuntavaaliehdokkaat 2027: tästä löydät kaikkien puolueiden ehdokkaat]]></title>
+		<link>https://www.samielmeranta.fi/turun-alueen-eduskuntavaaliehdokkaat-2027/</link>
+		<pubDate>Tue, 29 Dec 2026 09:00:00 +0000</pubDate>
+		<dc:creator><![CDATA[Sami Elmeranta]]></dc:creator>
+		<guid isPermaLink="false">https://www.samielmeranta.fi/?p=90701</guid>
+		<description></description>
+		<content:encoded><![CDATA[<p><strong>Lyhyesti:</strong> Turku ja koko Varsinais-Suomi kuuluvat samaan vaalipiiriin, josta valitaan 18.4.2027 yhteensä <strong>18 kansanedustajaa</strong>, yksi enemmän kuin viimeksi. Puolueet ovat julkaisseet ehdokkaitaan syksyn mittaan, ja lopulliset listat numeroineen vahvistetaan 18.3.2027. Alta löydät linkit jokaisen puolueen Varsinais-Suomen ehdokkaisiin, katsauksen nykyisiin kansanedustajiimme ja oman arvioni siitä, miten paikat voisivat jakautua.</p>
+<p>Joulun välipäivinä on hyvä hetki pysähtyä. Moni on kysynyt minulta viime viikkoina: "Keitä Turun suunnalta oikein on ehdolla?" Kysymys on hyvä, koska tietoa on vaikea löytää yhdestä paikasta. Jokainen puolue julkaisee nimiä omilla sivuillaan omaan tahtiinsa, ja virallinen lista tulee vasta maaliskuussa.</p>
+<p>Kokosin siksi tähän kaiken, mitä joulukuun lopussa tiedetään. Olen itse ehdolla, joten en voi väittää olevani puolueeton. Linkit ovat kuitenkin kaikkien puolueiden, ja yritän kertoa tilanteen reilusti.</p>
+<h2>Turku ei ole oma vaalipiirinsä</h2>
+<p>Pieni mutta tärkeä asia ensin. Eduskuntavaaleissa ei ole erikseen "Turun ehdokkaita". Turku, Kaarina, Raisio, Naantali, Lieto, Salo, Uusikaupunki, Parainen, Loimaa ja kaikki muut maakunnan kunnat muodostavat yhdessä <strong>Varsinais-Suomen vaalipiirin</strong>.</p>
+<p>Turkulainen voi siis äänestää vaikka salolaista tai uusikaupunkilaista ehdokasta, ja kaarinalainen turkulaista. Kotikunnalla ei ole väliä, kunhan ehdokas on samassa vaalipiirissä. Kirjoitin vaalipiiristä ja paikkojen laskutavasta enemmän täällä: <a href="https://www.samielmeranta.fi/varsinais-suomen-vaalipiiri-2027/">Varsinais-Suomen vaalipiiri 2027</a>.</p>
+<h2>Puolueiden Varsinais-Suomen ehdokkaat</h2>
+<p>Tässä linkit sinne, missä kukin puolue on kertonut Varsinais-Suomen ehdokkaistaan. Listat täydentyvät vielä alkuvuoden aikana, joten kannattaa käydä katsomassa uudestaan helmi–maaliskuussa.</p>
+<h3>SDP</h3>
+<p>Varsinais-Suomen SDP ilmoitti marraskuussa, että sen lista on täynnä: kaikki 18 ehdokasta on nimetty. Ehdokkaat löytyvät piirin sivuilta: <a href="https://sdpvs.fi/eduskuntavaalit-2027/" target="_blank" rel="noopener noreferrer">Varsinais-Suomen SDP: Eduskuntavaalit 2027</a>.</p>
+<h3>Kokoomus</h3>
+<p>Pääministeri Petteri Orpo on kotoisin Varsinais-Suomesta, ja kokoomus on täällä perinteisesti vahva. Piiri on täydentänyt listaansa useaan otteeseen, viimeksi toukokuussa 2026. Lisätietoa löytyy piirin sivuilta: <a href="https://varsinaissuomenkokoomus.fi/2026/05/23/tiedote-23-5-2026-varsinais-suomen-kokoomus-taydensi-eduskuntavaaliehdokkaidensa-listaa/" target="_blank" rel="noopener noreferrer">Varsinais-Suomen Kokoomus</a>.</p>
+<h3>Perussuomalaiset</h3>
+<p>Perussuomalaisilla on Varsinais-Suomesta neljä kansanedustajaa, ja piiri nimesi ensimmäiset ehdokkaansa jo hyvissä ajoin: <a href="https://varsinais-suomi.perussuomalaiset.fi/uutinen/eduskuntavaalit-2027-ensimmaiset-ehdokkaat-valittu/" target="_blank" rel="noopener noreferrer">Perussuomalaisten Varsinais-Suomen piiri</a>.</p>
+<h3>Keskusta</h3>
+<p>Keskusta on nimennyt Varsinais-Suomesta 12 ehdokasta, ja ne löytyvät samalta sivulta: <a href="https://keskusta.fi/varsinais-suomi/eduskuntavaalit-2027/" target="_blank" rel="noopener noreferrer">Varsinais-Suomen Keskusta: Eduskuntavaalit 2027</a>.</p>
+<h3>Vasemmistoliitto</h3>
+<p>Vasemmistoliitolla on täällä vahvat perinteet. Piiri on nimennyt jo 16 ehdokasta: <a href="https://varsinais-suomi.vasemmisto.fi/varsinais-suomen-vasemmistoliitto-asetti-kaksi-uutta-eduskuntavaaliehdokasta-vuoden-2027-vaaleihin/" target="_blank" rel="noopener noreferrer">Varsinais-Suomen Vasemmistoliitto</a>.</p>
+<h3>Vihreät</h3>
+<p>Vihreiden ainoa varsinaissuomalainen kansanedustaja Sofia Virta on kertonut lähtevänsä vaaleihin tavoitteenaan päihittää pääministeri Orpo äänimäärässä (<a href="https://www.kaleva.fi/vihreiden-sofia-virta-paljasti-tavoitteensa-vaalei/13507382" target="_blank" rel="noopener noreferrer">Kaleva</a>). Vihreiden koko Varsinais-Suomen listaa en löytänyt vielä yhdestä paikasta, joten seuraa puolueen ja piirin tiedotteita.</p>
+<h3>RKP</h3>
+<p>RKP on vahva erityisesti Turussa, Paraisilla ja saaristossa. Piiri on nimennyt ehdokkaita useassa erässä, viimeksi marraskuussa: <a href="https://www.sttinfo.fi/tiedote/72520544/rkp-varsinais-suomi-nimesi-kolme-uutta-ehdokasta-vuoden-2027-eduskuntavaaleihin?lang=fi" target="_blank" rel="noopener noreferrer">RKP Varsinais-Suomi nimesi kolme uutta ehdokasta</a>.</p>
+<h3>Kristillisdemokraatit</h3>
+<p>KD on koonnut jo nimetyt ehdokkaansa yhdelle sivulle, ja sieltä löytyvät myös Varsinais-Suomen nimet: <a href="https://www.kd.fi/ajankohtaista/tiedotteet/tutustu-jo-nimettyihin-eduskuntavaaliehdokkaisiin/" target="_blank" rel="noopener noreferrer">Kristillisdemokraatit: Tutustu jo nimettyihin ehdokkaisiin</a>.</p>
+<h3>Liike Nyt</h3>
+<p>Ja sitten se puolue, jonka listalla minä olen. Liike Nyt julkaisee ehdokkaitaan vaalipiireittäin omalla vaalisivullaan: <a href="https://www.liikenyt.fi/eduskuntavaalit2027" target="_blank" rel="noopener noreferrer">Liike Nyt: Eduskuntavaalit 2027</a>.</p>
+<blockquote>
+<p><strong>Olen itse ehdolla.</strong> Olen Sami Elmeranta, kaarinalainen yrittäjä ja kolmen lapsen isä, ja lähden Liike Nytin ehdokkaaksi Varsinais-Suomesta. Minulla ei ole isoa kampanjabudjettia, mutta minulla on selkeä linja: työn pitää kannattaa, rahat hoitoon eikä hallintoon, ja Varsinais-Suomelle vahva ääni. Kerroin päätöksestäni tarkemmin täällä: <a href="https://www.samielmeranta.fi/olen-eduskuntavaaliehdokas-2027/">Olen eduskuntavaaliehdokkaana vuoden 2027 vaaleissa</a>.</p>
+</blockquote>
+<h3>Virallinen ehdokaslista tulee maaliskuussa</h3>
+<p>Kaikkien puolueiden ehdokkaat numeroineen vahvistetaan torstaina <strong>18.3.2027</strong>. Silloin koko lista löytyy oikeusministeriön <a href="https://vaalit.fi/" target="_blank" rel="noopener noreferrer">vaalit.fi-palvelusta</a>, ja vaalikoneet avautuvat suunnilleen samoihin aikoihin. Kirjoitin vaalikoneiden fiksusta käytöstä oman oppaan: <a href="https://www.samielmeranta.fi/vaalikone-2027/">Vaalikone 2027</a>.</p>
+<h2>Miltä Varsinais-Suomen edustus eduskunnassa näyttää nyt?</h2>
+<p>Vuonna 2023 Varsinais-Suomesta valittiin 17 kansanedustajaa, ja paikat jakautuivat näin (<a href="https://tulospalvelu.vaalit.fi/EKV-2023/fi/val03.html" target="_blank" rel="noopener noreferrer">vaalit.fi</a>):</p>
+<table>
+<thead>
+<tr>
+<th>Puolue</th>
+<th>Paikat 2023</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kokoomus</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Perussuomalaiset</td>
+<td>4</td>
+</tr>
+<tr>
+<td>SDP</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Vasemmistoliitto</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Keskusta</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Vihreät</td>
+<td>1</td>
+</tr>
+<tr>
+<td>RKP</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>Kokoomuksen viisi paikkaa ovat paljon, ja osin ne selittyvät sillä, että listan kärjessä oli pääministeripuolueen puheenjohtaja Petteri Orpo. Perussuomalaiset pitivät neljä paikkaansa, ja SDP jäi täällä kolmeen, vaikka nousi valtakunnallisesti.</p>
+<p>Kaudella on myös tapahtunut vaihdoksia. Vasemmistoliiton Li Andersson siirtyi Euroopan parlamenttiin, ja hänen tilalleen nousi Johannes Yrttiaho. Keskustan Annika Saarikko jätti eduskunnan vuonna 2025, ja tilalle tuli Mauri Kontu. Vasemmistoliiton piiri on myöhemmin päättänyt, ettei Yrttiaho ole puolueen listalla ensi vaaleissa (<a href="https://yle.fi/a/74-20220070" target="_blank" rel="noopener noreferrer">Yle</a>).</p>
+<p>Rehellisesti sanottuna Varsinais-Suomen ääni eduskunnassa on ollut aika puoluevetoista. Isoissa alueen asioissa, kuten tunnin junassa, telakan ja autotehtaan alihankintaketjujen tukemisessa ja hyvinvointialueen rahoituksessa, en ole nähnyt kovin näkyvää yhteistä varsinaissuomalaista rintamaa yli puoluerajojen. Toivon, että seuraava porukka pystyy siihen paremmin.</p>
+<h2>Mitä kannatusmittaukset kertovat nyt?</h2>
+<p>Joulukuun mittauksissa tilanne näyttää valtakunnallisesti suunnilleen tältä:</p>
+<ul>
+<li><strong>SDP</strong> on selvästi suurin, noin 22–23 prosentissa.</li>
+<li><strong>Perussuomalaiset</strong> ja <strong>kokoomus</strong> ovat tasaväkisesti noin 16 prosentissa. HS-gallupissa perussuomalaiset meni joulukuussa niukasti kokoomuksen ohi (<a href="https://yle.fi/a/74-20262598" target="_blank" rel="noopener noreferrer">Yle</a>).</li>
+<li><strong>Keskusta</strong> on noussut noin 14 prosenttiin.</li>
+<li><strong>Vasemmistoliitto</strong> on noin 12 prosentissa, ja <strong>vihreät</strong> alle 9 prosentissa.</li>
+<li><strong>RKP</strong> ja <strong>KD</strong> ovat muutaman prosentin tasolla.</li>
+</ul>
+<p>Kannattaa muistaa, että joulun mittaukset eivät ole vaalitulos. Gallup-johtajan etumatka on historiallisesti kaventunut selvästi kevään aikana (<a href="https://suomenkuvalehti.fi/uutisviikko/analyysi-gallupjohtajan-kannatus-hupenee-vaalien-lahestyessa-siksi-sdp-on-kertonut-huonot-uutiset-varhain/" target="_blank" rel="noopener noreferrer">Suomen Kuvalehti</a>). Neljässä kuukaudessa ehtii tapahtua paljon.</p>
+<h2>Spekulaatiota: miten Varsinais-Suomen 18 paikkaa voisivat jakautua?</h2>
+<p>Nyt mennään arvailun puolelle, joten ota tämä sellaisena. Kokeilin, miten paikat jakautuisivat d'Hondtin menetelmällä kahdessa eri tilanteessa.</p>
+<p><strong>Jos Varsinais-Suomi äänestäisi täsmälleen kuten koko maa joulukuun mittauksissa,</strong> paikat menisivät suunnilleen näin: SDP 5, perussuomalaiset 3, kokoomus 3, keskusta 3, vasemmistoliitto 2 ja vihreät 2.</p>
+<p>Varsinais-Suomi ei kuitenkaan äänestä kuten koko maa. Kokoomus ja vasemmistoliitto ovat täällä perinteisesti vahvempia, keskusta heikompi ja RKP:llä on vankka kannatus Turussa ja saaristossa. <strong>Kun otan nämä alueelliset erot karkeasti huomioon,</strong> jakauma näyttää tältä:</p>
+<table>
+<thead>
+<tr>
+<th>Puolue</th>
+<th>Arvio 2027</th>
+<th>Muutos 2023</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SDP</td>
+<td>4</td>
+<td>+1</td>
+</tr>
+<tr>
+<td>Kokoomus</td>
+<td>4</td>
+<td>−1</td>
+</tr>
+<tr>
+<td>Perussuomalaiset</td>
+<td>3</td>
+<td>−1</td>
+</tr>
+<tr>
+<td>Vasemmistoliitto</td>
+<td>3</td>
+<td>+1</td>
+</tr>
+<tr>
+<td>Keskusta</td>
+<td>2</td>
+<td>+1</td>
+</tr>
+<tr>
+<td>Vihreät</td>
+<td>1</td>
+<td>± 0</td>
+</tr>
+<tr>
+<td>RKP</td>
+<td>1</td>
+<td>± 0</td>
+</tr>
+</tbody>
+</table>
+<p>Suurin epävarmuus on viimeisissä paikoissa. Yksi tai kaksi paikkaa voi ratketa muutamalla sadalla äänellä, ja juuri sinne pienemmät puolueet tähtäävät. Liike Nytillä ei ole Varsinais-Suomesta nyt yhtään edustajaa, ja paikan saaminen vaatii noin viiden prosentin osuuden alueen äänistä. Se on kova tavoite, mutta 18 paikan vaalipiirissä se ei ole mahdoton.</p>
+<h2>Entä millainen ensi eduskunnasta voisi tulla?</h2>
+<p>Jos joulukuun mittaukset pitäisivät, SDP olisi selvästi suurin puolue ja sen puheenjohtaja johtaisi hallitusneuvotteluja. Silloin kiinnostavin kysymys on, kenen kanssa SDP lähtisi hallitukseen.</p>
+<p>Näen kolme todennäköistä vaihtoehtoa:</p>
+<ol>
+<li><strong>SDP ja kokoomus</strong> yhdessä, mahdollisesti RKP:n ja jonkin pienemmän puolueen kanssa. Tämä on perinteinen "sinipuna", ja se on ollut Suomessa ennenkin. Talouden tilanne voi pakottaa isot puolueet yhteen.</li>
+<li><strong>SDP ja keskusta</strong> sekä vasemmistoliitto ja vihreät. Tämä olisi selvästi vasemmalle kallistuva hallitus, jos keskustan nousu jatkuu.</li>
+<li><strong>Yllätys:</strong> jos perussuomalaiset tai kokoomus kirii kevään aikana lähelle SDP:tä, koko asetelma voi muuttua.</li>
+</ol>
+<p>Oma toiveeni on yksinkertainen: seuraavan eduskunnan pitää uskaltaa korjata työn verotus, purkaa byrokratiaa ja tasapainottaa taloutta ilman, että kaikki leikataan palveluista. Siihen tarvitaan ihmisiä, jotka tietävät, miltä palkanmaksu ja kassakriisi tuntuvat. Siksi olen itse ehdolla.</p>
+<h2>Usein kysytyt kysymykset</h2>
+<h3>Keitä Turusta on ehdolla eduskuntavaaleissa 2027?</h3>
+<p>Turku kuuluu Varsinais-Suomen vaalipiiriin, joten Turun alueen ehdokkaat ovat puolueiden Varsinais-Suomen listoilla. Linkit kaikkien puolueiden ehdokkaisiin ovat tässä artikkelissa. Virallinen lista numeroineen julkaistaan 18.3.2027.</p>
+<h3>Montako kansanedustajaa Varsinais-Suomesta valitaan 2027?</h3>
+<p>Varsinais-Suomesta valitaan 18 kansanedustajaa, yksi enemmän kuin vuonna 2023.</p>
+<h3>Miten paikat jakautuivat Varsinais-Suomessa vuonna 2023?</h3>
+<p>Kokoomus sai 5 paikkaa, perussuomalaiset 4, SDP 3, vasemmistoliitto 2 sekä keskusta, vihreät ja RKP kukin yhden.</p>
+<h3>Voiko turkulainen äänestää kaarinalaista ehdokasta?</h3>
+<p>Voi. Kaikki Varsinais-Suomen kunnat kuuluvat samaan vaalipiiriin, joten voit äänestää ketä tahansa sen ehdokasta.</p>
+<h3>Milloin eduskuntavaalit 2027 pidetään?</h3>
+<p>Varsinainen vaalipäivä on sunnuntai 18.4.2027. Ennakkoäänestys on kotimaassa 7.–13.4.2027. Käytännön ohjeet löydät täältä: <a href="https://www.samielmeranta.fi/eduskuntavaalit-2027-nain-aanestat/">Eduskuntavaalit 2027: näin äänestät</a>.</p>
+<h2>Lopuksi</h2>
+<p>Tutustu ehdokkaisiin ajoissa. Kevään mittaan vaalimainoksia tulee joka suunnasta, ja silloin on helpompi erottaa olennainen, kun tietää jo vähän, keitä on ehdolla.</p>
+<p>Jos haluat kysyä minulta jotain, oli kyse vaaleista, Liike Nytistä tai Varsinais-Suomen asioista, <a href="https://www.samielmeranta.fi/contact/">laita viestiä</a>. Vastaan itse.</p>
+<p><em>Kirjoittaja Sami Elmeranta on kaarinalainen yrittäjä ja Liike Nytin eduskuntavaaliehdokas Varsinais-Suomesta.</em></p>]]></content:encoded>
+		<excerpt:encoded><![CDATA[Keitä Turun seudulta ja muualta Varsinais-Suomesta on ehdolla eduskuntavaaleissa 2027? Kokosin linkit kaikkien puolueiden ehdokaslistoihin, katsoin, miltä Varsinais-Suomen edustus eduskunnassa näyttää nyt, ja arvioin, millainen ensi eduskunnasta voisi tulla.]]></excerpt:encoded>
+		<wp:post_id>90701</wp:post_id>
+		<wp:post_date><![CDATA[2026-12-29 09:00:00]]></wp:post_date>
+		<wp:post_date_gmt><![CDATA[0000-00-00 00:00:00]]></wp:post_date_gmt>
+		<wp:comment_status><![CDATA[closed]]></wp:comment_status>
+		<wp:ping_status><![CDATA[closed]]></wp:ping_status>
+		<wp:post_name><![CDATA[turun-alueen-eduskuntavaaliehdokkaat-2027]]></wp:post_name>
+		<wp:status><![CDATA[draft]]></wp:status>
+		<wp:post_parent>0</wp:post_parent>
+		<wp:menu_order>0</wp:menu_order>
+		<wp:post_type><![CDATA[post]]></wp:post_type>
+		<wp:post_password><![CDATA[]]></wp:post_password>
+		<wp:is_sticky>0</wp:is_sticky>
+		<category domain="category" nicename="politiikka"><![CDATA[Politiikka]]></category>
+		<category domain="post_tag" nicename="eduskuntavaalit-2027"><![CDATA[eduskuntavaalit 2027]]></category>
+		<category domain="post_tag" nicename="turku"><![CDATA[Turku]]></category>
+		<category domain="post_tag" nicename="varsinais-suomi"><![CDATA[Varsinais-Suomi]]></category>
+		<category domain="post_tag" nicename="ehdokkaat"><![CDATA[ehdokkaat]]></category>
+		<category domain="post_tag" nicename="kannatusmittaus"><![CDATA[kannatusmittaus]]></category>
+	</item>
+</channel>
+</rss>
